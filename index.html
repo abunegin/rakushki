@@ -1,3 +1,899 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Генератор гирлянд из круглых ракушек 15 и 40 мм: предпросмотр на стене, 3D и схема сборки.">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Декоративные подвески</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500&display=swap">
+<style>
+/* Layout: слева колонка настроек, справа закреплённый предпросмотр; ниже — инструкция во всю ширину. */
+:root{
+  --bg:#edf0f2; --panel:#fbfcfc; --ink:#18242c; --muted:#586872; --line:#d3dbe0;
+  --accent:#0d6b74; --accent-ink:#ffffff; --chip:#e2e8eb; --warn:#a2542f;
+  --display:"Unbounded","Golos Text",system-ui,sans-serif;
+  --body:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12181c; --panel:#1a2228; --ink:#e6edf0; --muted:#94a4ad; --line:#2d3941;
+    --accent:#5cc2c9; --accent-ink:#06282b; --chip:#242f36; --warn:#e0946c; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12181c; --panel:#1a2228; --ink:#e6edf0; --muted:#94a4ad; --line:#2d3941;
+  --accent:#5cc2c9; --accent-ink:#06282b; --chip:#242f36; --warn:#e0946c; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
+.wrap{max-width:1280px;margin:0 auto;padding-block:20px 48px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
+  display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+h1{font-family:var(--display);font-weight:500;font-size:22px;margin:0;letter-spacing:-.01em;text-wrap:balance}
+header p{margin:0;color:var(--muted)}
+.main{display:grid;grid-template-columns:330px minmax(0,1fr);gap:20px;align-items:start}
+.controls{display:flex;flex-direction:column;gap:14px;min-width:0}
+.stage{position:sticky;top:calc(env(safe-area-inset-top, 0px) + 12px);min-width:0;display:flex;flex-direction:column;gap:10px}
+.group{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.group h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0;font-weight:600}
+.row{display:flex;flex-direction:column;gap:4px}
+.row .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.row label{font-weight:500}
+.row output{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--accent);margin:0}
+select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px 8px}
+.check{display:flex;gap:8px;align-items:center}
+.check input{accent-color:var(--accent);width:16px;height:16px;margin:0}
+.walls{display:flex;flex-wrap:wrap;gap:8px}
+.walls button{width:38px;height:38px;border-radius:8px;border:2px solid var(--line);padding:0;cursor:pointer;background-size:cover}
+.walls button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.btn{font:inherit;font-weight:500;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.canvasbox{position:relative;width:100%;aspect-ratio:4/3;max-height:74vh;max-width:100%;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--panel)}
+canvas{display:block;width:100%;height:100%}
+#cv3{position:absolute;inset:0;touch-action:none;cursor:grab}
+.hint{position:absolute;left:10px;bottom:8px;font-size:12px;color:#ffffff;background:rgba(20,30,36,.6);padding:3px 8px;border-radius:6px;pointer-events:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums;font-weight:600}
+.stat span{color:var(--muted);font-size:13px}
+.guide{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:16px}
+.guide h2{font-family:var(--display);font-weight:500;font-size:17px;margin:0}
+.guide h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0;font-weight:600}
+.guide ol{margin:0;padding-left:20px;max-width:75ch;display:flex;flex-direction:column;gap:6px}
+.guide p{margin:0;max-width:75ch}
+.tablebox{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{position:sticky;top:0;background:var(--chip);font-weight:600;white-space:nowrap}
+td.num{white-space:nowrap}
+td.f{min-width:240px}
+td.f small{display:block;color:var(--muted);margin-top:4px}
+.guide ol.steps{list-style:none;padding:0;max-width:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px}
+.step{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}
+.step p{margin:4px 0 0}
+.ill{flex:none;width:84px;color:var(--ink)}
+.ill svg{width:100%;height:auto;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ill .sh{fill:var(--chip)}
+.ill .ac{fill:var(--accent);stroke:none}
+.dots{display:flex;flex-wrap:wrap;align-items:center;gap:3px}
+.dots i{display:block;border-radius:50%;border:1.5px solid var(--muted);flex:none;background:var(--panel)}
+.dots i.B{width:16px;height:16px;background:var(--chip)}
+.dots i.m{width:7px;height:7px}
+.dots.big{gap:5px}
+.dots.big i.B{width:34px;height:34px}
+.dots.big i.m{width:13px;height:13px}
+.stepper{border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.stepper ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;max-width:75ch}
+.map{position:relative;height:14px;border-radius:7px;background:var(--chip);margin:6px 3px 0}
+.map i{position:absolute;top:3px;width:2px;height:8px;background:var(--muted);transform:translateX(-1px)}
+.map i.cur{top:-4px;height:22px;width:6px;border-radius:3px;background:var(--accent);transform:translateX(-3px)}
+.strandpic{display:flex;flex-direction:column;gap:6px}
+.btn:disabled{opacity:.45;cursor:default}
+summary{cursor:pointer;font-weight:600}
+details>p{margin:10px 0}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom, 0px) + 20px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;z-index:20;max-width:90vw}
+.note{color:var(--muted);font-size:13px}
+@media (max-width:860px){
+  .main{grid-template-columns:minmax(0,1fr)}
+  .stage{position:static;order:-1}
+  .canvasbox{aspect-ratio:4/5}
+}
+.density{padding:12px;border:1px solid var(--warn);border-radius:8px}.density p{margin:0 0 8px}
+.ruler-scroll{overflow-x:auto;padding:8px 0 14px}.ruler{position:relative;height:90px;border-top:8px solid var(--chip);margin:28px 30px 0}.ruler span{position:absolute;top:8px;transform:translateX(-50%);text-align:center;font-size:12px;white-space:nowrap}.ruler span:before{content:"";position:absolute;top:-16px;left:50%;height:14px;border-left:2px solid var(--accent)}.ruler small{display:block}.ruler-block{min-width:0;margin-top:12px}.ruler-block p{max-width:none}
+.assembly{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:0}.assembly li{position:relative;padding:0 0 12px 0}.assembly li:before{content:"";position:absolute;left:27px;top:0;bottom:0;width:2px;background:var(--line)}.assembly button{position:relative;display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:8px;font:inherit;min-height:64px;cursor:pointer}.assembly button[aria-pressed=true]{background:var(--chip)}.shell-disc{display:block;flex:none;border:2px solid var(--accent);border-radius:50%;width:40px;height:40px;background:var(--chip)}.shell-disc.small{width:15px;height:15px;margin:12.5px}.assembly small{display:block;color:var(--muted)}
+@media(max-width:600px){.guide{padding:12px}.ill{width:58px}.step{gap:8px;padding:10px}.row .top{flex-wrap:wrap}.stepper{padding:10px}.stepper>.btns .btn{min-height:44px;flex:1 1 140px}.btn{min-height:40px}}
+.palette{display:flex;gap:8px}.palette i{width:34px;height:34px;border:1px solid var(--line);border-radius:50%}
+.paper-icon{background:linear-gradient(130deg,var(--paper-a,#f6eee3),var(--paper-b,#d5c2cc),var(--paper-c,#c6d9d1))!important}.star-icon{clip-path:polygon(50% 0%,61% 35%,98% 38%,68% 60%,79% 96%,50% 75%,21% 96%,32% 60%,2% 38%,39% 35%);border:0!important;border-radius:0!important}.dots i.paper{width:18px;height:18px;border-color:#857886}.shell-disc.paper{border-color:#a38e9c}.kind-note{font-weight:400;color:var(--muted)}
+.custom-colors{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.custom-colors label{display:flex;flex-direction:column;gap:5px;min-width:0}.custom-colors input{width:100%;font:inherit;min-width:0}.custom-colors input[type=color]{height:40px;padding:2px;border:1px solid var(--line);background:var(--panel)}.custom-colors input[type=text]{padding:6px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px}fieldset:disabled{opacity:.5}
+[hidden]{display:none!important}.material-top{gap:8px}.material-top select{max-width:620px}.material-top p{margin:0}.shape-cards{display:flex;flex-direction:column;gap:8px}.shape-card{border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:10px}.shape-card:has(input:checked){border-color:var(--accent)}.shape-card .check{font-weight:500}.size-pair{display:flex;gap:10px;flex-wrap:wrap}.size-pair label{display:flex;align-items:center;gap:6px;font-size:13px}.size-pair input{width:68px;min-height:36px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;padding:5px}.shape-details{display:flex;flex-direction:column;gap:8px}.heart-icon{clip-path:polygon(50% 16%,35% 1%,15% 1%,0% 20%,0% 40%,50% 100%,100% 40%,100% 20%,85% 1%,65% 1%);border:0!important;border-radius:0!important}.diamond-icon{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);border:0!important;border-radius:0!important}.drop-icon{clip-path:polygon(50% 0,86% 44%,100% 70%,92% 89%,70% 100%,30% 100%,8% 89%,0 70%,14% 44%);border:0!important;border-radius:0!important}
+.shape-heading{margin:8px 0 0;font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}.origami-guides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:12px}.origami-guide{padding:14px;border:1px solid var(--line,#ccd);border-radius:8px;break-inside:avoid}.origami-guide p{font-size:13px;margin:8px 0}.origami-guide a{color:var(--accent,#0d6b74);font-size:13px}.origami-icon{background:linear-gradient(135deg,#f2e5d5 45%,#c6a890 46%,#ddc5af 75%)!important;border:0!important;border-radius:0!important}.origami-mini{display:inline-block;width:24px;height:24px;background:#ddc5af;flex:none}.hummingbird-icon{clip-path:polygon(0 0,40% 30%,50% 35%,100% 20%,67% 45%,50% 60%,20% 100%,32% 63%);border-radius:0!important}.boat-icon{clip-path:polygon(0 44%,35% 44%,50% 0,65% 44%,100% 44%,76% 100%,24% 100%);border-radius:0!important}.pterodactyl-icon{clip-path:polygon(50% 0,58% 32%,100% 25%,80% 66%,63% 58%,50% 100%,37% 58%,20% 66%,0 25%,42% 32%);border-radius:0!important}.airplane-icon{clip-path:polygon(50% 0,100% 100%,50% 76%,0 100%);border-radius:0!important}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Декоративные подвески</h1>
+    <p>Ракушки, переливающаяся бумага и объёмные оригами: соберите свою композицию, посмотрите в 3D и скачайте понятную инструкцию.</p>
+  </header>
+
+  <section class="group material-top"><h2>1. Из чего собираем</h2>        <div class="row"><label for="paperMode">Материалы и расположение</label><select id="paperMode"><option value="off">Только ракушки</option><option value="only">Только бумага — без ракушек</option><option value="separate">Ракушки + бумага на отдельных нитях</option><option value="mixed">Бумага и ракушки на одной нити</option></select></div><p class="note" id="paperModeNote"></p></section>
+  <div class="main">
+    <div class="controls">
+      <div class="group">
+        <h2>Готовые варианты</h2>
+        <div class="btns">
+          <button class="btn" data-preset="nudeOrigami">Оригами · бежевый нюд</button><button class="btn" data-preset="photo">Плотная арка</button>
+          <button class="btn" data-preset="air">Воздушная</button>
+          <button class="btn" data-preset="drop">Каскад</button><button class="btn" data-preset="pearlPaper">Перламутр + хамелеон</button>
+        </div>
+        <div class="btns">
+          <button class="btn primary" id="shuffle">Перемешать</button>
+          <span class="note" style="align-self:center">вариант № <span id="seedOut"></span></span>
+        </div>
+      </div>
+
+      <div class="group">
+        <h2>Размер композиции</h2>
+        <div class="row"><div class="top"><label for="w">Ширина</label><output id="o_w"></output></div><input type="range" id="w" min="40" max="200" step="5"></div>
+        <div class="row"><div class="top"><label for="h">Высота до</label><output id="o_h"></output></div><input type="range" id="h" min="30" max="200" step="5"></div>
+      </div>
+
+      <div class="group">
+        <h2>Нити</h2>
+        <div class="row"><div class="top"><label for="n">Всего нитей в ряду</label><output id="o_n"></output></div><input type="range" id="n" min="4" max="40" step="1"></div>
+        <div class="row"><div class="top"><label for="layers">Рядов в глубину</label><output id="o_layers"></output></div><input type="range" id="layers" min="1" max="3" step="1"></div>
+        <div class="row"><label for="shape">Форма нижнего края</label>
+          <select id="shape">
+            <option value="arch">Арка — длинные по краям</option>
+            <option value="drop">Каскад — длинные в центре</option>
+            <option value="left">Диагональ — длинные слева</option>
+            <option value="right">Диагональ — длинные справа</option>
+            <option value="wave">Волна</option>
+            <option value="flat">Ровная</option>
+          </select></div>
+        <div class="row"><div class="top"><label for="minlen">Самая короткая нить</label><output id="o_minlen"></output></div><input type="range" id="minlen" min="15" max="100" step="5"></div>
+        <div class="row"><div class="top"><label for="jitter">Разброс длины</label><output id="o_jitter"></output></div><input type="range" id="jitter" min="0" max="40" step="1"></div>
+      </div>
+
+      <div class="group" id="shellGroup">
+        <h2>Ракушки</h2><p class="note" id="shellDisabled" hidden>Ракушки отключены. Их настройки сохраняются для возвращения к смешанной композиции.</p><fieldset id="shellSettings" style="border:0;margin:0;padding:0;display:contents">
+        <div class="row"><div class="top"><label for="big">Доля крупных (40 мм)</label><output id="o_big"></output></div><input type="range" id="big" min="0" max="100" step="5"></div>
+        <div class="row"><label for="pattern">Чередование</label>
+          <select id="pattern">
+            <option value="mix">Случайно</option>
+            <option value="rhythm">Ритм — повторяющийся узор</option>
+            <option value="bigtop">Крупные сверху, мелкие снизу</option>
+            <option value="bigbottom">Мелкие сверху, крупные снизу</option>
+          </select></div>
+        <div class="row"><div class="top"><label for="gap">Зазор между ракушками</label><output id="o_gap"></output></div><input type="range" id="gap" min="0" max="40" step="1"></div>
+        <div class="row"><label for="tone">Оттенок</label>
+          <select id="tone">
+            <option value="white">Белый перламутр</option>
+            <option value="cream">Кремовый</option>
+            <option value="pink">Розовый</option>
+            <option value="mixed">Микс с золотистыми</option>
+          </select></div>
+        </fieldset>
+      </div>
+
+      <div class="group" id="paperGroup">
+        <h2>Бумажные фигурки</h2>
+
+        <div id="paperOptions" hidden style="display:flex;flex-direction:column;gap:12px">
+
+          <div class="row"><div class="top"><label for="paperPercent" id="paperPercentLabel">Бумажных нитей</label><output id="o_paperPercent"></output></div><input type="range" id="paperPercent" min="10" max="70" step="5"></div>
+<p class="note">Плоские фигуры и объёмные оригами можно смешивать. У каждого вида — свой размер и необязательный второй.</p><h3 class="shape-heading">Плоские · бумага хамелеон</h3><div class="shape-cards"><section class="shape-card"><label class="check"><input type="checkbox" id="use_circle"> Круги</label><div class="shape-details" id="details_circle"><div class="size-pair"><label>Размер <input type="number" id="size_circle" min="10" max="80" step="5" aria-label="Круги: основной размер, мм"> мм</label></div><label class="check"><input type="checkbox" id="two_circle"> Смешивать два размера</label><div class="size-pair" id="second_circle"><label>Второй <input type="number" id="size2_circle" min="10" max="80" step="5" aria-label="Круги: второй размер, мм"> мм</label></div></div></section><section class="shape-card"><label class="check"><input type="checkbox" id="use_star"> Звёздочки</label><div class="shape-details" id="details_star"><div class="size-pair"><label>Размер <input type="number" id="size_star" min="10" max="80" step="5" aria-label="Звёздочки: основной размер, мм"> мм</label></div><label class="check"><input type="checkbox" id="two_star"> Смешивать два размера</label><div class="size-pair" id="second_star"><label>Второй <input type="number" id="size2_star" min="10" max="80" step="5" aria-label="Звёздочки: второй размер, мм"> мм</label></div></div></section><section class="shape-card"><label class="check"><input type="checkbox" id="use_heart"> Сердечки</label><div class="shape-details" id="details_heart"><div class="size-pair"><label>Размер <input type="number" id="size_heart" min="10" max="80" step="5" aria-label="Сердечки: основной размер, мм"> мм</label></div><label class="check"><input type="checkbox" id="two_heart"> Смешивать два размера</label><div class="size-pair" id="second_heart"><label>Второй <input type="number" id="size2_heart" min="10" max="80" step="5" aria-label="Сердечки: второй размер, мм"> мм</label></div></div></section><section class="shape-card"><label class="check"><input type="checkbox" id="use_diamond"> Ромбы</label><div class="shape-details" id="details_diamond"><div class="size-pair"><label>Размер <input type="number" id="size_diamond" min="10" max="80" step="5" aria-label="Ромбы: основной размер, мм"> мм</label></div><label class="check"><input type="checkbox" id="two_diamond"> Смешивать два размера</label><div class="size-pair" id="second_diamond"><label>Второй <input type="number" id="size2_diamond" min="10" max="80" step="5" aria-label="Ромбы: второй размер, мм"> мм</label></div></div></section><section class="shape-card"><label class="check"><input type="checkbox" id="use_drop"> Капли</label><div class="shape-details" id="details_drop"><div class="size-pair"><label>Размер <input type="number" id="size_drop" min="10" max="80" step="5" aria-label="Капли: основной размер, мм"> мм</label></div><label class="check"><input type="checkbox" id="two_drop"> Смешивать два размера</label><div class="size-pair" id="second_drop"><label>Второй <input type="number" id="size2_drop" min="10" max="80" step="5" aria-label="Капли: второй размер, мм"> мм</label></div></div></section></div>
+<h3 class="shape-heading">Объёмные · оригами</h3><p class="note">Одна сложенная заготовка на фигурку. Размер — наибольший габарит готовой модели, от 40 до 160 мм; крылья раскрыты. Удобно начать с 80–100 мм.</p><div class="shape-cards"><section class="shape-card"><label class="check"><input type="checkbox" id="use_hummingbird"><span class="origami-mini hummingbird-icon" aria-hidden="true"></span> Колибри</label><div class="shape-details" id="details_hummingbird"><div class="size-pair"><label>Размер <input type="number" id="size_hummingbird" min="40" max="160" step="5" aria-label="Колибри: основной размер, мм"> мм</label></div><label class="check"><input type="checkbox" id="two_hummingbird"> Смешивать два размера</label><div class="size-pair" id="second_hummingbird"><label>Второй <input type="number" id="size2_hummingbird" min="40" max="160" step="5" aria-label="Колибри: второй размер, мм"> мм</label></div></div></section><section class="shape-card"><label class="check"><input type="checkbox" id="use_boat"><span class="origami-mini boat-icon" aria-hidden="true"></span> Кораблик</label><div class="shape-details" id="details_boat"><div class="size-pair"><label>Размер <input type="number" id="size_boat" min="40" max="160" step="5" aria-label="Кораблик: основной размер, мм"> мм</label></div><label class="check"><input type="checkbox" id="two_boat"> Смешивать два размера</label><div class="size-pair" id="second_boat"><label>Второй <input type="number" id="size2_boat" min="40" max="160" step="5" aria-label="Кораблик: второй размер, мм"> мм</label></div></div></section><section class="shape-card"><label class="check"><input type="checkbox" id="use_pterodactyl"><span class="origami-mini pterodactyl-icon" aria-hidden="true"></span> Птеродактиль</label><div class="shape-details" id="details_pterodactyl"><div class="size-pair"><label>Размер <input type="number" id="size_pterodactyl" min="40" max="160" step="5" aria-label="Птеродактиль: основной размер, мм"> мм</label></div><label class="check"><input type="checkbox" id="two_pterodactyl"> Смешивать два размера</label><div class="size-pair" id="second_pterodactyl"><label>Второй <input type="number" id="size2_pterodactyl" min="40" max="160" step="5" aria-label="Птеродактиль: второй размер, мм"> мм</label></div></div></section><section class="shape-card"><label class="check"><input type="checkbox" id="use_airplane"><span class="origami-mini airplane-icon" aria-hidden="true"></span> Самолётик</label><div class="shape-details" id="details_airplane"><div class="size-pair"><label>Размер <input type="number" id="size_airplane" min="40" max="160" step="5" aria-label="Самолётик: основной размер, мм"> мм</label></div><label class="check"><input type="checkbox" id="two_airplane"> Смешивать два размера</label><div class="size-pair" id="second_airplane"><label>Второй <input type="number" id="size2_airplane" min="40" max="160" step="5" aria-label="Самолётик: второй размер, мм"> мм</label></div></div></section><section class="shape-card"><label class="check"><input type="checkbox" id="use_butterfly"><span class="origami-mini butterfly-icon" aria-hidden="true"></span> Бабочка</label><div class="shape-details" id="details_butterfly"><div class="size-pair"><label>Размер <input type="number" id="size_butterfly" min="40" max="160" step="5" aria-label="Бабочка: основной размер, мм"> мм</label></div><label class="check"><input type="checkbox" id="two_butterfly"> Смешивать два размера</label><div class="size-pair" id="second_butterfly"><label>Второй <input type="number" id="size2_butterfly" min="40" max="160" step="5" aria-label="Бабочка: второй размер, мм"> мм</label></div></div></section><section class="shape-card"><label class="check"><input type="checkbox" id="use_crane"><span class="origami-mini crane-icon" aria-hidden="true"></span> Журавлик</label><div class="shape-details" id="details_crane"><div class="size-pair"><label>Размер <input type="number" id="size_crane" min="40" max="160" step="5" aria-label="Журавлик: основной размер, мм"> мм</label></div><label class="check"><input type="checkbox" id="two_crane"> Смешивать два размера</label><div class="size-pair" id="second_crane"><label>Второй <input type="number" id="size2_crane" min="40" max="160" step="5" aria-label="Журавлик: второй размер, мм"> мм</label></div></div></section></div><div id="origamiColors" hidden class="row"><label for="origamiPalette">Матовая бумага для оригами</label><select id="origamiPalette"><option value="nude">Бежевый нюд · молочный, песочный, пудровый</option><option value="sand">Тёплый песок · крем и карамель</option><option value="rose">Пудровый нюд · беж и розовый</option><option value="pastel">Пастель · белый, сиреневый и бирюза</option></select><div class="palette" id="origamiSwatches"></div><p class="note">Оттенки чередуются внутри палитры. Они независимы от переливов плоской бумаги и подходят к перламутру.</p></div>
+          <div class="row"><div class="top"><label for="paperScatter">Хаотичность расположения</label><output id="o_paperScatter"></output></div><input type="range" id="paperScatter" min="0" max="100" step="5"><small class="note">0% — ровный ритм. Больше — разные отступы сверху и промежутки на каждой нити, без горизонтальных полос.</small></div><div class="row"><div class="top"><label for="paperGap">Воздух вокруг бумаги</label><output id="o_paperGap"></output></div><input type="range" id="paperGap" min="20" max="140" step="5"></div>
+          <div id="flatColors"><div class="row"><label for="paperPalette">Переливы бумаги</label><select id="paperPalette"><option value="auto">Автоподбор мягких переливов</option><option value="nude">Бежевый нюд</option><option value="silver">Жемчуг и серебро</option><option value="champagne">Перламутр и шампань</option><option value="rose">Пудровый розовый и жемчуг</option><option value="sage">Шалфей и жемчуг</option><option value="custom">Своя цветовая схема</option></select></div>
+          <div id="customPalette" hidden><p class="note">Четыре цвета одного перелива: основа, тень и два цветных отблеска. Выберите одинаковые цвета для спокойной однотонной бумаги.</p><div class="custom-colors">
+<label>Основа<input type="color" id="paperColor1"><input type="text" id="hexColor1" maxlength="7" aria-label="Основа HEX" spellcheck="false"></label>
+<label>Тень<input type="color" id="paperColor2"><input type="text" id="hexColor2" maxlength="7" aria-label="Тень HEX" spellcheck="false"></label>
+<label>Перелив 1<input type="color" id="paperColor3"><input type="text" id="hexColor3" maxlength="7" aria-label="Перелив 1 HEX" spellcheck="false"></label>
+<label>Перелив 2<input type="color" id="paperColor4"><input type="text" id="hexColor4" maxlength="7" aria-label="Перелив 2 HEX" spellcheck="false"></label></div>
+<button class="btn" id="copyPalette">Взять цвета автоподбора</button></div>
+</div><button class="btn" id="saveTemplates">Шаблоны и сборка фигур</button><div id="flatSwatchBlock"><div class="palette" id="paperSwatches"></div><p class="note" id="paletteNote"></p></div>
+          <p class="note">Плоские фигуры: 10–80 мм. Оригами: 40–160 мм по наибольшему габариту. Для них предусмотрено квадратное место на нити: выставляйте верх фигурки по карточке, снизу может остаться больше воздуха. 3D — стилизованная модель; точная форма зависит от складывания.</p>
+        </div>
+      </div>
+      <div class="group">
+        <h2>Стена и сцена</h2>
+        <div class="walls" id="walls"></div>
+        <label class="check"><input type="checkbox" id="light"> Гирлянда-подсветка за ракушками</label>
+        <label class="check"><input type="checkbox" id="sway"> Лёгкое покачивание</label><div class="row" id="windSettings"><div class="top"><label for="wind">Сила сквозняка в 3D</label><output id="o_wind"></output></div><input type="range" id="wind" min="0" max="100" step="5"><small class="note">Нити качаются вместе с воздухом, фигурки поворачиваются и наклоняются каждая в своём ритме.</small></div>
+        <label class="check"><input type="checkbox" id="dims"> Показывать размеры</label>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="bar">
+        <div class="btns">
+          <button class="btn" id="v_wall" aria-pressed="true">На стене</button>
+          <button class="btn" id="v_3d" aria-pressed="false">3D</button>
+          <button class="btn" id="v_scheme" aria-pressed="false">Схема</button>
+        </div>
+        <div class="btns">
+          <button class="btn" id="shareVariant">Поделиться вариантом</button>
+          <button class="btn" id="savePng">Скачать картинку</button>
+          <button class="btn primary" id="saveGuide">Скачать инструкцию</button>
+        </div>
+      </div>
+      <label id="shareLink" hidden>Ссылка на выбранную композицию<input id="shareUrl" readonly style="width:100%;font:inherit;padding:10px" aria-label="Ссылка на вариант"><small>Передаёт настройки и порядок элементов. Отметки сборки остаются в вашем браузере.</small></label>
+      <div class="canvasbox"><canvas id="cv"></canvas><canvas id="cv3" hidden></canvas><div class="hint" id="hint3" hidden>Тяните, чтобы повернуть · колесо или щипок — приблизить</div></div>
+      <p class="note" id="actualSize"></p><div class="density" id="density" hidden><p id="densityText"></p><button class="btn" id="relaxDensity">Сделать свободнее</button></div>
+      <div class="stats" id="stats"></div>
+    </div>
+  </div>
+
+  <section class="guide">
+    <div class="bar">
+      <h2>Как это повторить</h2>
+      <div class="btns">
+        <button class="btn" id="copyText">Скопировать текстом</button>
+        <button class="btn primary" id="saveGuide2">Скачать инструкцию</button>
+      </div>
+    </div>
+    <h3>Что купить</h3>
+    <ol id="shop" style="list-style:disc"></ol>
+    <h3>Разметка рейки</h3><p class="note">Отступите 5 см от левого конца и поставьте «ноль». Каждую отметку измеряйте от этого нуля. Линейка ниже схематичная — прикладывать её к рейке не нужно.</p><div id="rulers"></div>
+    <h3>Как собирать</h3>
+    <ol id="steps" class="steps"></ol>
+    <section id="origamiGuide" hidden></section>
+    <h3>Собираем по одной нити</h3>
+    <div class="stepper">
+      <div class="bar"><b id="st_title"></b><span class="note" id="st_prog"></span></div>
+      <div class="map" id="st_map" aria-hidden="true"></div>
+      <p class="note">Полоска — это рейка, если смотреть спереди. Яркая метка показывает, где висит эта нить.</p><p class="note" id="progressNote">Сборка сохраняется в этом браузере. Нажмите на последний закреплённый элемент — она и все предыдущие отметятся. Повторное нажатие снимает отметки начиная с неё.</p><ol class="assembly" id="st_dots"></ol>
+      <ul id="st_info"></ul>
+      <div class="btns"><button class="btn" id="st_undo">Снять отметки с нити</button><button class="btn" id="st_prev">← Назад</button><button class="btn primary" id="st_next">Готово, следующая →</button></div>
+    </div>
+    <details>
+      <summary>Все нити одной таблицей</summary>
+      <p class="note" id="legendNote"></p>
+      <div class="tablebox"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+    </details>
+  </section>
+
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+var TOP = 15; // мм от рейки до первой ракушки
+var DEF = {w:90,h:100,n:16,layers:2,shape:"arch",minlen:45,jitter:15,big:55,pattern:"mix",gap:6,tone:"white",wall:"peach",light:false,sway:true,wind:45,dims:true,seed:1207,view:"wall",paperMode:"off",paperPercent:30,paperSize:35,paperGap:60,paperScatter:45,paperShapes:"both",paperPalette:"auto",paperColor1:"#f2eee7",paperColor2:"#cbd5db",paperColor3:"#e3cfdc",paperColor4:"#cfdfd8",use_circle:true,size_circle:0,two_circle:false,size2_circle:55,use_star:true,size_star:0,two_star:false,size2_star:55,use_heart:false,size_heart:0,two_heart:false,size2_heart:55,use_diamond:false,size_diamond:0,two_diamond:false,size2_diamond:55,use_drop:false,size_drop:0,two_drop:false,size2_drop:55,origamiPalette:"nude",use_hummingbird:false,size_hummingbird:80,two_hummingbird:false,size2_hummingbird:120,use_boat:false,size_boat:80,two_boat:false,size2_boat:120,use_pterodactyl:false,size_pterodactyl:80,two_pterodactyl:false,size2_pterodactyl:120,use_airplane:false,size_airplane:80,two_airplane:false,size2_airplane:120,use_butterfly:false,size_butterfly:90,two_butterfly:false,size2_butterfly:60,use_crane:false,size_crane:90,two_crane:false,size2_crane:60};
+var PRESETS = {
+  nudeOrigami:{paperMode:"only",paperShapes:"custom",paperPalette:"nude",origamiPalette:"nude",n:9,layers:1,h:100,w:100,paperGap:80,use_circle:false,use_star:false,use_heart:false,use_diamond:false,use_drop:false,use_hummingbird:true,use_boat:true,use_pterodactyl:true,use_airplane:true,size_hummingbird:80,size_boat:80,size_pterodactyl:100,size_airplane:80,two_hummingbird:false,two_boat:false,two_pterodactyl:false,two_airplane:false},
+  pearlPaper:{n:16,layers:2,shape:"arch",minlen:45,jitter:15,big:55,pattern:"mix",gap:6,tone:"white",paperMode:"separate",paperPercent:30,paperSize:35,paperGap:60,paperShapes:"both",paperPalette:"auto"},
+  photo:{n:22,layers:3,shape:"arch",minlen:40,jitter:28,big:60,pattern:"mix",gap:4,tone:"white"},
+  air:{n:12,layers:1,shape:"wave",minlen:50,jitter:12,big:35,pattern:"rhythm",gap:18,tone:"white"},
+  drop:{n:18,layers:2,shape:"drop",minlen:30,jitter:8,big:50,pattern:"bigtop",gap:5,tone:"cream"}
+};
+var WALLS = [
+  {id:"peach",name:"Персиковая краска",c:"#f0d9c9",dark:false},
+  {id:"white",name:"Белая",c:"#f3f2ee",dark:false},
+  {id:"concrete",name:"Серый бетон",c:"#b7babb",dark:false},
+  {id:"sage",name:"Шалфейная",c:"#a7b79f",dark:false},
+  {id:"navy",name:"Тёмно-синяя",c:"#22364f",dark:true},
+  {id:"graphite",name:"Графит",c:"#2b2e33",dark:true},
+  {id:"brick",name:"Кирпич",c:"#a65a43",dark:true},
+  {id:"wood",name:"Деревянные панели",c:"#b78a5d",dark:false}
+];
+var TONES = {
+  white:[["#fbfaf6","#d6dbd8"]],
+  cream:[["#f8eed9","#dac8a2"]],
+  pink:[["#f8e3e3","#dab6bd"]],
+  mixed:[["#fbfaf6","#d6dbd8"],["#f8eed9","#dac8a2"],["#ecd7a2","#c4a258"]]
+};
+var PAPER_PALETTES={nude:{name:"Бежевый нюд",c:["#f3e8db","#c4aa91","#dec6b9","#e7d8c8"]},silver:{name:"Жемчуг и серебро",c:["#f2eee7","#cbd5db","#e3cfdc","#cfdfd8"]},champagne:{name:"Перламутр и шампань",c:["#f7edda","#dfc798","#e9d6ce","#dce2cd"]},rose:{name:"Пудровый розовый и жемчуг",c:["#f8e8e6","#d8afc4","#e4dbe5","#d6e1d9"]},sage:{name:"Шалфей и жемчуг",c:["#f1efdf","#baccba","#ddd1d6","#d6dfdf"]}};
+function paperPalette(){var key=P.paperPalette;if(key==="custom")return {name:"Своя схема",c:[P.paperColor1,P.paperColor2,P.paperColor3,P.paperColor4]};if(key==="auto")key={white:"silver",cream:"champagne",pink:"rose",mixed:"champagne"}[P.tone];return PAPER_PALETTES[key]}
+var PAPER_SHAPES=[{id:"circle",name:"Круг",plural:"кругов"},{id:"star",name:"Звезда",plural:"звёзд"},{id:"heart",name:"Сердечко",plural:"сердечек"},{id:"diamond",name:"Ромб",plural:"ромбов"},{id:"drop",name:"Капля",plural:"капель"},{id:"hummingbird",name:"Колибри",plural:"колибри",origami:true},{id:"boat",name:"Кораблик",plural:"корабликов",origami:true},{id:"pterodactyl",name:"Птеродактиль",plural:"птеродактилей",origami:true},{id:"airplane",name:"Самолётик",plural:"самолётиков",origami:true},{id:"butterfly",name:"Бабочка",plural:"бабочек",origami:true},{id:"crane",name:"Журавлик",plural:"журавликов",origami:true}];
+var ORIGAMI_PALETTES={pastel:{name:"Пастель: белый, сиреневый и бирюза",c:["#f4f5f7","#b89bb8","#74cbd8","#d9dce3"]},nude:{name:"Бежевый нюд",c:["#f2e5d5","#ddc5af","#d6b6a8","#b99c85"]},sand:{name:"Тёплый песок",c:["#f5e9d2","#e2c79e","#ceb18b","#ac8968"]},rose:{name:"Пудровый нюд",c:["#f2e3da","#dec2b6","#d0afa7","#ba9b90"]}};
+function origamiPalette(){return ORIGAMI_PALETTES[P.origamiPalette]||ORIGAMI_PALETTES.nude}
+function isOrigami(it){return !!shapeInfo(typeof it==="string"?it:it.shape).origami}
+function flatGroups(){return paperGroups().filter(function(g){return !isOrigami(g)})}
+function origamiGroups(){return paperGroups().filter(isOrigami)}
+function origamiBlank(g){var long=Math.ceil(g.d*(g.shape==="hummingbird"||g.shape==="pterodactyl"?2:1.8)/10)*10;return {w:g.shape==="boat"||g.shape==="airplane"?Math.ceil(long/Math.SQRT2/5)*5:long,h:long,n:Math.ceil(g.n*1.1)}}
+function shapeInfo(id){return PAPER_SHAPES.find(function(s){return s.id===id})||PAPER_SHAPES[0]}
+function enabledShapes(){return PAPER_SHAPES.filter(function(s){return P.paperShapes==="custom"?P["use_"+s.id]:P.paperShapes==="stars"?s.id==="star":P.paperShapes==="circles"?s.id==="circle":s.id==="circle"||s.id==="star"})}
+function shapeSizes(id){var a=P["size_"+id]||P.paperSize,b=P["size2_"+id];return P["two_"+id]&&a!==b?[a,b]:[a]}
+function maxPaperSize(){return Math.max.apply(null,enabledShapes().reduce(function(a,s){return a.concat(shapeSizes(s.id))},[]))}
+function paperGroups(){var groups={};M.strands.forEach(function(s){s.items.forEach(function(it){if(isPaper(it)){var key=it.shape+"|"+it.d;if(!groups[key])groups[key]={shape:it.shape,d:it.d,n:0};groups[key].n++}})});return Object.keys(groups).map(function(k){return groups[k]}).sort(function(a,b){return PAPER_SHAPES.indexOf(shapeInfo(a.shape))-PAPER_SHAPES.indexOf(shapeInfo(b.shape))||a.d-b.d})}
+function isPaper(it){return it.kind==="paper"}
+function itemName(it){return isPaper(it)?shapeInfo(it.shape).name+(isOrigami(it)?" · объёмное оригами · ":" из бумаги хамелеон · ")+it.d+" мм":(it.d===40?"Большая":"Маленькая")+" ракушка · "+it.d+" мм"}
+function strandKind(s){return s.paperCount===s.items.length?"бумажная":s.paperCount?"смешанная":"ракушки"}
+function layerSpacing(){var max=origamiGroups().reduce(function(n,g){return Math.max(n,g.d)},0);return max?max+20:30}
+function layerZ(layer){if(!origamiGroups().length)return 9-layer*3;var spacing=layerSpacing()/10;return spacing/2+2+(P.layers-1-layer)*spacing}
+function maxDiameter(){var d=0;M.strands.forEach(function(s){s.items.forEach(function(it){d=Math.max(d,it.d)})});return d}
+var LAYER_NAMES = ["А","Б","В"];
+var LAYER_COLORS = ["#1b2a33","#0d6b74","#a2542f"];
+
+var P = Object.assign({}, DEF);
+try{ var saved = JSON.parse(localStorage.getItem("shellgen")||"null"); if(saved) for(var k in DEF) if(typeof saved[k]===typeof DEF[k]) P[k]=saved[k]; }catch(e){}
+var LIMITS={paperScatter:[0,100,5],wind:[0,100,5],paperPercent:[10,70,5],paperSize:[20,60,5],paperGap:[20,140,5],w:[40,200,5],h:[30,200,5],n:[4,40,1],layers:[1,3,1],minlen:[15,100,5],jitter:[0,40,1],big:[0,100,5],gap:[0,40,1],seed:[0,999999999,1]};
+var ENUMS={paperMode:["off","separate","mixed","only"],paperShapes:["both","circles","stars","custom"],origamiPalette:["nude","sand","rose","pastel"],paperPalette:["auto","nude","silver","champagne","rose","sage","custom"],shape:["arch","drop","left","right","wave","flat"],pattern:["mix","rhythm","bigtop","bigbottom"],tone:Object.keys(TONES),wall:WALLS.map(function(w){return w.id}),view:["wall","scheme","3d"]};
+LIMITS.size_circle=[0,80,5];LIMITS.size2_circle=[10,80,5];
+LIMITS.size_star=[0,80,5];LIMITS.size2_star=[10,80,5];
+LIMITS.size_heart=[0,80,5];LIMITS.size2_heart=[10,80,5];
+LIMITS.size_diamond=[0,80,5];LIMITS.size2_diamond=[10,80,5];
+LIMITS.size_drop=[0,80,5];LIMITS.size2_drop=[10,80,5];
+LIMITS.size_hummingbird=[40,160,5];LIMITS.size2_hummingbird=[40,160,5];
+LIMITS.size_boat=[40,160,5];LIMITS.size2_boat=[40,160,5];
+LIMITS.size_pterodactyl=[40,160,5];LIMITS.size2_pterodactyl=[40,160,5];
+LIMITS.size_airplane=[40,160,5];LIMITS.size2_airplane=[40,160,5];
+LIMITS.size_butterfly=[40,160,5];LIMITS.size2_butterfly=[40,160,5];
+LIMITS.size_crane=[40,160,5];LIMITS.size2_crane=[40,160,5];
+function validParams(input){var out=Object.assign({},DEF);Object.keys(DEF).forEach(function(k){var v=input&&input[k];if(/^paperColor[1-4]$/.test(k)){if(typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v))out[k]=v.toLowerCase()}else if(LIMITS[k]){var l=LIMITS[k];if(typeof v==="number"&&Number.isFinite(v))out[k]=clamp(Math.round(v/l[2])*l[2],l[0],l[1])}else if(ENUMS[k]){if(ENUMS[k].indexOf(v)!==-1)out[k]=v}else if(typeof v==="boolean")out[k]=v});if(out.paperShapes==="custom"&&!PAPER_SHAPES.some(function(s){return out["use_"+s.id]}))out.use_circle=true;PAPER_SHAPES.forEach(function(s){var k="size_"+s.id;if(out[k]>0&&out[k]<10)out[k]=10});return out}
+P=validParams(P);
+function sharedParams(){try{var q=new URLSearchParams(location.hash.slice(1));if(q.get("v")!=="1")return null;var a={};Object.keys(DEF).forEach(function(k){if(!q.has(k))return;var v=q.get(k);a[k]=typeof DEF[k]==="number"?Number(v):typeof DEF[k]==="boolean"?v==="true":v});return validParams(a)}catch(e){return null}}
+var shared=sharedParams();if(shared)P=shared;
+if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) P.sway=false;
+
+function $(id){return document.getElementById(id)}
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+
+/* ---------- модель ---------- */
+function profile(t){
+  var m=P.minlen/100, e=Math.abs(2*t-1), f;
+  switch(P.shape){
+    case "arch": f=Math.pow(e,1.5); break;
+    case "drop": f=1-Math.pow(e,1.5); break;
+    case "left": f=1-t; break;
+    case "right": f=t; break;
+    case "wave": f=0.5+0.5*Math.sin(t*Math.PI*3-Math.PI/2); break;
+    default: f=1;
+  }
+  return m+(1-m)*f;
+}
+function fillStrand(target,rnd,kind,decor,layout){
+  if(kind==="paper"||kind==="mixed")target=Math.max(target,TOP+maxPaperSize());
+  var p=P.big/100, items=[], y=TOP, cycle=null, ci=0;
+  if(P.pattern==="rhythm"){
+    if(p<=0) cycle=[15]; else if(p>=1) cycle=[40];
+    else if(p<0.5){cycle=[40];var k=clamp(Math.round((1-p)/p),1,8);while(k--)cycle.push(15)}
+    else {cycle=[];var m=clamp(Math.round(p/(1-p)),1,8);while(m--)cycle.push(40);cycle.push(15)}
+    ci=Math.floor(rnd()*cycle.length);
+  }
+  var nt=TONES[P.tone].length,previousPaper=false,scatter=P.paperScatter/100;
+  if(kind==="paper"&&scatter>0)y+=Math.min(Math.max(0,target-TOP-maxPaperSize()),(maxPaperSize()+P.paperGap)*scatter*layout());
+  for(var guard=0;guard<400;guard++){
+    var d, fr=clamp((y-TOP)/Math.max(1,target-TOP),0,1);
+    if(cycle){d=cycle[ci%cycle.length];ci++}
+    else if(P.pattern==="bigtop") d=rnd()<clamp(p+(0.5-fr)*1.3,0,1)&&p>0?40:15;
+    else if(P.pattern==="bigbottom") d=rnd()<clamp(p+(fr-0.5)*1.3,0,1)&&p>0?40:15;
+    else d=rnd()<p?40:15;
+    if(p>=1) d=40; if(p<=0) d=15;
+    var paper=kind==="paper"||(kind==="mixed"&&decor()<P.paperPercent/100),shape="circle";
+    if(paper){if(P.paperShapes==="custom"){var shapes=enabledShapes();shape=shapes[Math.floor(decor()*shapes.length)].id}else shape=P.paperShapes==="stars"?"star":P.paperShapes==="circles"?"circle":(decor()<0.5?"star":"circle");var sizes=shapeSizes(shape);d=sizes.length===1?sizes[0]:sizes[decor()<.5?0:1]}
+    if(items.length){var distance=P.paperMode==="only"?P.paperGap:Math.max(P.gap,(paper||previousPaper)?P.paperGap:P.gap);if((paper||previousPaper)&&scatter>0)distance=Math.max(8,Math.round(distance*(1+scatter*(layout()*2-1))));y+=distance-P.gap;}
+    if(y+d>target){ if(items.length) break; d=paper?Math.min(d,target-TOP):15; }
+    items.push({d:d,y:y+d/2,ph:rnd()*6.283,sp:0.5+rnd()*0.9,tone:Math.floor(rnd()*nt),kind:paper?"paper":"shell",shape:shape});
+    if(paper&&isOrigami(shape))items[items.length-1].paperTone=Math.floor(decor()*4);
+    previousPaper=paper;y+=d+P.gap;
+    if(y>=target) break;
+  }
+  var last=items[items.length-1];
+  return {items:items,len:last.y+last.d/2};
+}
+var M=null;
+function build(){
+  var Wmm=P.w*10,Hmm=P.h*10,pitch=Wmm/P.n,strands=[];
+  for(var L=0;L<P.layers;L++){
+    var rnd=mulberry(P.seed*7919+L*104729+17);
+    var cnt=L===1?Math.max(1,P.n-1):P.n, off=L===0?0.5:(L===1?1:0.25);
+    for(var i=0;i<cnt;i++){
+      var x=(i+off)*pitch, t=x/Wmm;
+      var target=Math.max(60,Hmm*profile(t)*(1-P.jitter/100*rnd()));
+      var countPaper=P.paperMode==="separate"?Math.max(1,Math.round(cnt*P.paperPercent/100)):0;
+      var paperSlot=countPaper>0&&Math.floor((i+1)*countPaper/cnt)>Math.floor(i*countPaper/cnt);
+      var kind=P.paperMode==="only"?"paper":P.paperMode==="mixed"?"mixed":paperSlot?"paper":"shell";
+      var s=fillStrand(target,rnd,kind,mulberry(P.seed*31+L*65537+i*199+71),mulberry(P.seed*43+L*131071+i*997+103));
+      s.x=x;s.layer=L;s.ph=rnd()*6.283;s.amp=0.006+rnd()*0.008;
+      s.big=0;s.small=0;s.paperCount=0;s.stars=0;s.circles=0;
+      s.items.forEach(function(it){if(isPaper(it)){s.paperCount++;if(it.shape==="star")s.stars++;else if(it.shape==="circle")s.circles++}else if(it.d===40)s.big++;else s.small++});
+      strands.push(s);
+    }
+  }
+  strands.forEach(function(s,i){s.no=i+1});
+  restoreProgress();
+  var big=0,small=0,thread=0,maxLen=0,stars=0,circles=0,paper=0;
+  strands.forEach(function(s){big+=s.big;small+=s.small;paper+=s.paperCount;stars+=s.stars;circles+=s.circles;thread+=s.len+250;maxLen=Math.max(maxLen,s.len)});
+  M={strands:strands,big:big,small:small,stars:stars,circles:circles,paper:paper,thread:Math.ceil(thread/500)/2,maxLen:maxLen,Wmm:Wmm,Hmm:Hmm};
+}
+function formula(s){
+  var out=[],cur=null,c=0;
+  function flush(){if(cur!==null)out.push((c>1?c:"")+(cur===40?"Б":"м"))}
+  s.items.forEach(function(it){if(it.d===cur)c++;else{flush();cur=it.d;c=1}});
+  flush();return out.join(" · ");
+}
+
+/* ---------- отрисовка ---------- */
+var sprites=new Map();
+function sprite(tone,idx,d,px){
+  px=Math.max(3,Math.ceil(px));
+  var key=tone+idx+"|"+d+"|"+px, s=sprites.get(key);
+  if(s) return s;
+  if(sprites.size>80) sprites.clear();
+  var c=document.createElement("canvas");c.width=c.height=px+4;
+  var g=c.getContext("2d"),r=px/2,cx=r+2,col=TONES[tone][idx];
+  var rnd=mulberry(d*31+idx*7+px);
+  g.beginPath();g.arc(cx,cx,r,0,6.2832);g.save();g.clip();
+  var gr=g.createRadialGradient(cx-r*0.35,cx-r*0.4,r*0.05,cx,cx,r*1.05);
+  gr.addColorStop(0,"#ffffff");gr.addColorStop(0.45,col[0]);gr.addColorStop(1,col[1]);
+  g.globalAlpha=0.93;g.fillStyle=gr;g.fillRect(0,0,px+4,px+4);
+  if(d===40){ // прожилки перламутра
+    g.globalAlpha=0.35;g.lineWidth=Math.max(0.6,px*0.02);
+    for(var i=0;i<5;i++){
+      g.strokeStyle=i%2?"#ffffff":col[1];
+      g.beginPath();var a=rnd()*6.28;
+      g.arc(cx+Math.cos(a)*r*1.4,cx+Math.sin(a)*r*1.4,r*(0.9+rnd()*1.1),0,6.2832);g.stroke();
+    }
+  }
+  g.restore();
+  g.globalAlpha=0.55;g.strokeStyle=col[1];g.lineWidth=Math.max(0.7,px*0.03);
+  g.beginPath();g.arc(cx,cx,r-g.lineWidth/2,0,6.2832);g.stroke();
+  g.globalAlpha=0.8;g.strokeStyle="#ffffff";g.lineWidth=Math.max(0.6,px*0.035);
+  g.beginPath();g.arc(cx,cx,r*0.78,3.5,4.6);g.stroke();
+  sprites.set(key,c);return c;
+}
+function starPoints(){var points=[];for(var k=0;k<10;k++){var a=-Math.PI/2+k*Math.PI/5,r=k%2?.45:1;points.push({x:Math.cos(a)*r/(2*Math.cos(Math.PI/10)),y:(Math.sin(a)*r+(1-Math.cos(Math.PI/5))/2)/(1+Math.cos(Math.PI/5))})}return points}
+function origamiModel(type){
+  var v,f;
+  if(type==="butterfly"){
+    v=[[0,-.25,-.05],[0,.25,-.05],[0,0,.06],[-.48,.38,.18],[-.42,.02,.12],[-.15,.32,.05],[-.36,-.36,.14],[-.12,-.28,.04],[.48,.38,.18],[.42,.02,.12],[.15,.32,.05],[.36,-.36,.14],[.12,-.28,.04]];
+    f=[[1,5,3],[1,3,2],[2,3,4],[2,4,6],[2,6,7],[2,7,0],[1,8,10],[1,2,8],[2,9,8],[2,11,9],[2,12,11],[2,0,12]];
+  }else if(type==="crane"){
+    v=[[0,.14,.12],[0,-.18,0],[-.12,-.02,.04],[.12,-.02,.04],[0,-.02,-.12],[-.5,.18,.18],[-.32,-.06,.08],[.5,.18,.18],[.32,-.06,.08],[0,.12,-.14],[0,.42,-.28],[0,.36,-.38],[0,.38,.28]];
+    f=[[0,2,1],[0,1,3],[0,4,2],[0,3,4],[1,2,4],[1,4,3],[0,5,2],[2,5,6],[2,6,1],[0,3,7],[3,8,7],[3,1,8],[0,9,10],[9,4,10],[10,11,9],[0,12,2],[0,3,12],[2,12,3]];
+  }else if(type==="airplane"){
+    v=[[0,-.5,0],[-.5,.5,.16],[0,.27,.02],[.5,.5,.16],[0,.5,-.14],[-.09,.33,-.02],[.09,.33,-.02]];
+    f=[[0,1,2],[0,2,3],[0,5,4],[0,4,6],[0,2,5],[0,6,2],[2,4,5],[2,6,4]];
+  }else if(type==="boat"){
+    v=[[-.5,-.05,0],[.5,-.05,0],[-.29,.25,.2],[.29,.25,.2],[0,.3,0],[-.29,.25,-.2],[.29,.25,-.2],[0,-.4,0],[0,-.05,.11],[0,-.05,-.11]];
+    f=[[0,2,8],[2,3,8],[3,1,8],[0,9,5],[5,9,6],[6,9,1],[0,5,4],[0,4,2],[1,3,4],[1,4,6],[2,4,3],[5,6,4],[0,8,7],[8,1,7],[0,7,9],[9,7,1]];
+  }else if(type==="hummingbird"){
+    v=[[-.09,.1,0],[.12,.18,0],[.22,-.08,.02],[.5,-.17,0],[.16,-.17,0],[-.15,-.04,.08],[-.43,-.5,.22],[-.04,-.31,.08],[-.09,.06,-.07],[-.26,-.45,-.3],[.05,-.25,-.08],[-.36,.5,.02],[-.13,.32,.08],[-.05,.25,0]];
+    f=[[8,9,10],[8,10,2],[0,5,7],[5,6,7],[0,7,2],[0,2,1],[2,4,3],[0,1,13],[0,13,11],[13,12,11],[0,8,2],[8,1,2],[8,13,1]];
+  }else{
+    v=[[0,-.32,0],[-.5,-.08,.08],[-.22,.12,.2],[-.36,.29,.05],[-.12,.23,.1],[0,.08,0],[.5,-.08,.08],[.22,.12,.2],[.36,.29,.05],[.12,.23,.1],[0,-.1,-.1],[0,-.43,.02],[0,-.5,-.1],[0,.5,-.04],[0,-.12,.2]];
+    f=[[0,1,2],[0,2,5],[2,3,4],[2,4,5],[0,7,6],[0,5,7],[7,9,8],[7,5,9],[0,10,11],[11,10,12],[0,11,14],[11,12,14],[0,14,5],[0,5,10],[5,13,10],[5,14,13]];
+  }
+  var xs=v.map(function(p){return p[0]}),ys=v.map(function(p){return p[1]}),loX=Math.min.apply(null,xs),hiX=Math.max.apply(null,xs),loY=Math.min.apply(null,ys),hiY=Math.max.apply(null,ys),scale=Math.max(hiX-loX,hiY-loY);
+  return {v:v.map(function(p){return {x:(p[0]-(loX+hiX)/2)/scale,y:(p[1]-loY)/scale-.5,z:p[2]/scale}}),f:f};
+}
+function origamiGeometry(type){var m=origamiModel(type),positions=[],colors=[],pal=origamiPalette().c;m.f.forEach(function(face,i){var color=new THREE.Color(0xffffff);face.forEach(function(index){var p=m.v[index];positions.push(p.x,-p.y,p.z);colors.push(color.r,color.g,color.b)})});var geometry=new THREE.BufferGeometry();geometry.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));geometry.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));geometry.computeVertexNormals();return geometry}
+function origamiSprite(type,px,tone){var pal=origamiPalette().c,base=pal[tone||0],key="origami|"+type+"|"+px+"|"+pal.join()+"|"+tone,hit=sprites.get(key);if(hit)return hit;var c=document.createElement("canvas");c.width=c.height=px+4;var g=c.getContext("2d"),m=origamiModel(type);m.f.map(function(f,i){return {f:f,i:i,z:f.reduce(function(n,k){return n+m.v[k].z},0)/3}}).sort(function(a,b){return a.z-b.z}).forEach(function(face){g.beginPath();face.f.forEach(function(k,j){var p=m.v[k],x=(p.x+.5)*px+2,y=(p.y+.5)*px+2;if(j===0)g.moveTo(x,y);else g.lineTo(x,y)});g.closePath();var color=base.slice(1).match(/../g).map(function(v){return parseInt(v,16)}),shade=[1,.88,.96,.8][face.i%4];g.fillStyle="rgb("+color.map(function(v){return Math.round(v*shade)}).join(",")+")";g.fill();g.strokeStyle="rgba(113,83,63,.35)";g.lineWidth=.65;g.stroke()});if(sprites.size>100)sprites.clear();sprites.set(key,c);return c}
+function shapePoints(type){if(isOrigami(type))return origamiModel(type).v.map(function(p){return {x:p.x,y:p.y}});if(type==="star")return starPoints();if(type==="diamond")return [{x:0,y:-.5},{x:.5,y:0},{x:0,y:.5},{x:-.5,y:0}];var a=[];for(var i=0;i<80;i++){var t=i/80*Math.PI*2;if(type==="heart")a.push({x:16*Math.pow(Math.sin(t),3),y:-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))});else if(type==="drop")a.push({x:Math.sin(t)*(1-Math.cos(t)),y:-Math.cos(t)});else a.push({x:Math.cos(t),y:Math.sin(t)})}var xs=a.map(function(p){return p.x}),ys=a.map(function(p){return p.y}),x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);return a.map(function(p){return {x:(p.x-x0)/(x1-x0)-.5,y:(p.y-y0)/(y1-y0)-.5}})}
+function itemPath(g,x,y,r,type){if(isOrigami(type)){var m=origamiModel(type);m.f.forEach(function(f){f.forEach(function(k,i){var p=m.v[k];if(i===0)g.moveTo(x+p.x*r*2,y+p.y*r*2);else g.lineTo(x+p.x*r*2,y+p.y*r*2)});g.closePath()});return}if(type&&type!=="circle"){shapePoints(type===true?"star":type).forEach(function(p,i){if(i===0)g.moveTo(x+p.x*r*2,y+p.y*r*2);else g.lineTo(x+p.x*r*2,y+p.y*r*2)});g.closePath()}else{g.moveTo(x+r,y);g.arc(x,y,r,0,Math.PI*2)}}
+function paperSprite(shape,px,tone){px=Math.max(4,Math.ceil(px));if(isOrigami(shape))return origamiSprite(shape,px,tone);var pal=paperPalette().c,key="paper|"+pal.join()+"|"+shape+"|"+px,hit=sprites.get(key);if(hit)return hit;if(sprites.size>100)sprites.clear();var c=document.createElement("canvas");c.width=c.height=px+4;var g=c.getContext("2d"),r=px/2,x=r+2;g.beginPath();itemPath(g,x,x,r,shape);g.save();g.clip();var gr=g.createLinearGradient(0,0,px,px);gr.addColorStop(0,pal[1]);gr.addColorStop(.25,pal[0]);gr.addColorStop(.48,pal[2]);gr.addColorStop(.62,pal[0]);gr.addColorStop(.78,pal[3]);gr.addColorStop(1,pal[1]);g.fillStyle=gr;g.fillRect(0,0,px+4,px+4);g.restore();g.strokeStyle=pal[1];g.lineWidth=.8;g.stroke();sprites.set(key,c);return c}
+function geom(cw,ch){
+  var sw=M.Wmm+300, sh=M.Hmm+290, sc=Math.min(cw/sw,ch/sh);
+  return {sc:sc,x0:(cw-M.Wmm*sc)/2,y0:(ch-sh*sc)/2+130*sc};
+}
+function drawWall(g,cw,ch,G){
+  var wall=WALLS.find(function(w){return w.id===P.wall})||WALLS[0], sc=G.sc, rnd=mulberry(99);
+  g.fillStyle=wall.c;g.fillRect(0,0,cw,ch);
+  if(wall.id==="concrete"){
+    for(var i=0;i<260;i++){g.fillStyle=rnd()<0.5?"rgba(255,255,255,.05)":"rgba(40,45,50,.05)";
+      g.beginPath();g.ellipse(rnd()*cw,rnd()*ch,20+rnd()*90,10+rnd()*40,rnd()*3,0,6.2832);g.fill()}
+  } else if(wall.id==="brick"){
+    g.fillStyle="#cdbfb3";g.fillRect(0,0,cw,ch);
+    var bw=250*sc,bh=65*sc,j=Math.max(1,10*sc),row=0;
+    for(var y=-bh;y<ch;y+=bh+j,row++){
+      for(var x=-(row%2?bw/2:0)-bw;x<cw;x+=bw+j){
+        var v=rnd();g.fillStyle="hsl("+(10+v*10)+","+(38+v*14)+"%,"+(38+rnd()*12)+"%)";
+        g.fillRect(x,y,bw,bh);
+      }
+    }
+  } else if(wall.id==="wood"){
+    var pw=120*sc;
+    for(var x2=0;x2<cw;x2+=pw){
+      g.fillStyle="hsl("+(26+rnd()*6)+","+(36+rnd()*10)+"%,"+(50+rnd()*10)+"%)";g.fillRect(x2,0,pw,ch);
+      g.fillStyle="rgba(60,35,15,.35)";g.fillRect(x2,0,Math.max(1,1.5*sc),ch);
+      g.strokeStyle="rgba(70,40,15,.10)";g.lineWidth=1;
+      for(var q=0;q<5;q++){var gx=x2+rnd()*pw;g.beginPath();g.moveTo(gx,0);g.bezierCurveTo(gx+8*(rnd()-.5),ch*0.3,gx+8*(rnd()-.5),ch*0.6,gx,ch);g.stroke()}
+    }
+  }
+  var lg=g.createLinearGradient(0,0,cw,ch);
+  lg.addColorStop(0,"rgba(255,255,255,.10)");lg.addColorStop(1,"rgba(0,0,0,.10)");
+  g.fillStyle=lg;g.fillRect(0,0,cw,ch);
+  if(P.light){
+    var r2=mulberry(P.seed+5),R=38*sc;
+    for(var lx=40;lx<M.Wmm;lx+=85){
+      g.strokeStyle=wall.dark?"rgba(255,255,255,.18)":"rgba(90,90,90,.25)";g.lineWidth=Math.max(0.5,sc*1.2);
+      g.beginPath();g.moveTo(G.x0+lx*sc,G.y0);g.lineTo(G.x0+lx*sc,G.y0+M.Hmm*0.95*sc);g.stroke();
+      for(var ly=30+r2()*50;ly<M.Hmm*0.95;ly+=75){
+        var px=G.x0+lx*sc,py=G.y0+ly*sc,rg=g.createRadialGradient(px,py,0,px,py,R);
+        rg.addColorStop(0,"rgba(255,244,214,.95)");rg.addColorStop(0.12,"rgba(255,226,160,.55)");rg.addColorStop(1,"rgba(255,220,150,0)");
+        g.fillStyle=rg;g.fillRect(px-R,py-R,R*2,R*2);
+      }
+    }
+  }
+}
+function drawRod(g,G){
+  var sc=G.sc,x=G.x0-50*sc,w=(M.Wmm+100)*sc,h=Math.max(3,14*sc),y=G.y0-h;
+  g.fillStyle="rgba(0,0,0,.14)";g.fillRect(x+4*sc,y+7*sc,w,h);
+  var gr=g.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,"#dcbc8f");gr.addColorStop(1,"#a98155");
+  g.fillStyle=gr;g.beginPath();
+  if(g.roundRect) g.roundRect(x,y,w,h,h/2); else g.rect(x,y,w,h);
+  g.fill();
+}
+function drawDims(g,cw,ch,G,dark){
+  var sc=G.sc,col=dark?"rgba(255,255,255,.85)":"rgba(30,40,48,.8)";
+  g.strokeStyle=col;g.fillStyle=col;g.lineWidth=1;g.font="600 12px system-ui,sans-serif";g.textAlign="center";g.textBaseline="middle";
+  var y=G.y0-60*sc,xa=G.x0,xb=G.x0+M.Wmm*sc;
+  g.beginPath();g.moveTo(xa,y);g.lineTo(xb,y);g.moveTo(xa,y-5);g.lineTo(xa,y+5);g.moveTo(xb,y-5);g.lineTo(xb,y+5);g.stroke();
+  g.fillText(P.w+" см",(xa+xb)/2,y-10);
+  var x=xb+85*sc,ya=G.y0,yb=G.y0+M.maxLen*sc;
+  g.beginPath();g.moveTo(x,ya);g.lineTo(x,yb);g.moveTo(x-5,ya);g.lineTo(x+5,ya);g.moveTo(x-5,yb);g.lineTo(x+5,yb);g.stroke();
+  g.save();g.translate(x+11,(ya+yb)/2);g.rotate(-Math.PI/2);g.fillText(Math.round(M.maxLen/10)+" см",0,0);g.restore();
+}
+function drawShells(g,G,time,dpr){
+  var sc=G.sc,wall=WALLS.find(function(w){return w.id===P.wall})||WALLS[0];
+  for(var L=P.layers-1;L>=0;L--){
+    var list=M.strands.filter(function(s){return s.layer===L});
+    var pos=list.map(function(s){
+      var a=P.sway?s.amp*Math.sin(time*0.9+s.ph):0;
+      return {s:s,sin:Math.sin(a),cos:Math.cos(a),x:G.x0+s.x*sc};
+    });
+    // тени одним контуром
+    g.fillStyle="rgba(0,0,0,"+(wall.dark?0.22:0.12)+")";g.beginPath();
+    var ox=(5+L*3)*sc,oy=(8+L*4)*sc;
+    pos.forEach(function(p){p.s.items.forEach(function(it){
+      var r=it.d/2*sc,x=p.x+p.sin*it.y*sc+ox,y=G.y0+p.cos*it.y*sc+oy;
+      itemPath(g,x,y,r,isPaper(it)?it.shape:"circle");
+    })});
+    g.fill();
+    g.strokeStyle=wall.dark?"rgba(255,255,255,.5)":"rgba(80,85,90,.4)";g.lineWidth=Math.max(0.5,0.8*sc);g.beginPath();
+    pos.forEach(function(p){g.moveTo(p.x,G.y0);g.lineTo(p.x+p.sin*p.s.len*sc,G.y0+p.cos*p.s.len*sc)});
+    g.stroke();
+    g.globalAlpha=L===0?1:(L===1?0.9:0.8);
+    pos.forEach(function(p){p.s.items.forEach(function(it){
+      var dp=it.d*sc,r=dp/2,x=p.x+p.sin*it.y*sc,y=G.y0+p.cos*it.y*sc;
+      var tw=0.82+0.18*Math.cos((P.sway?time*it.sp:0)+it.ph);
+      var sp=isPaper(it)?paperSprite(it.shape,dp*dpr,it.paperTone):sprite(P.tone,it.tone,it.d,dp*dpr);
+      g.drawImage(sp,x-r*tw,y-r,dp*tw,dp);
+    })});
+    g.globalAlpha=1;
+  }
+}
+function drawScheme(g,cw,ch){
+  var G=geom(cw,ch),sc=G.sc;
+  g.fillStyle="#ffffff";g.fillRect(0,0,cw,ch);
+  g.strokeStyle="#c9d1d6";g.fillStyle="#5b6b75";g.lineWidth=1;g.font="11px system-ui,sans-serif";g.textAlign="right";g.textBaseline="middle";
+  var rx=G.x0-70*sc;
+  for(var cm=0;cm<=P.h;cm+=10){
+    var y=G.y0+cm*10*sc;
+    g.beginPath();g.moveTo(rx,y);g.lineTo(G.x0+M.Wmm*sc+40*sc,y);g.setLineDash([2,4]);g.stroke();g.setLineDash([]);
+    if(cm%20===0||P.h<=80) g.fillText(cm+" см",rx-4,y);
+  }
+  g.strokeStyle="#1b2a33";g.lineWidth=3;g.beginPath();g.moveTo(G.x0-50*sc,G.y0);g.lineTo(G.x0+(M.Wmm+50)*sc,G.y0);g.stroke();
+  var fs=clamp(M.Wmm/P.n*sc*0.55,8,12);
+  for(var L=P.layers-1;L>=0;L--){
+    var col=LAYER_COLORS[L];
+    M.strands.forEach(function(s){
+      if(s.layer!==L) return;
+      var x=G.x0+s.x*sc;
+      g.strokeStyle=col;g.lineWidth=0.7;g.beginPath();g.moveTo(x,G.y0);g.lineTo(x,G.y0+s.len*sc);g.stroke();
+      s.items.forEach(function(it){
+        g.beginPath();itemPath(g,x,G.y0+it.y*sc,it.d/2*sc,isPaper(it)?it.shape:"circle");
+        g.fillStyle=isOrigami(it)?origamiPalette().c[it.paperTone||0]:isPaper(it)?paperPalette().c[2]:it.d===40?"rgba(225,232,235,.85)":"#ffffff";g.fill();g.lineWidth=1;g.stroke();
+      });
+      g.fillStyle=col;g.font="600 "+fs+"px system-ui,sans-serif";g.textAlign="center";g.textBaseline="alphabetic";
+      g.fillText(s.no,x,G.y0-6-L*(fs+3));
+    });
+  }
+  g.font="12px system-ui,sans-serif";g.textAlign="left";g.textBaseline="middle";
+  var lx=12,ly=ch-14;
+  for(var i=0;i<P.layers;i++){g.fillStyle=LAYER_COLORS[i];g.fillRect(lx,ly-5,10,10);g.fillText("ряд "+LAYER_NAMES[i],lx+14,ly);lx+=70}
+  g.fillStyle="#5b6b75";g.fillText("ширина "+P.w+" см",lx+6,ly);
+}
+function drawScene(g,cw,ch,time,dpr,wallCache){
+  var G=geom(cw,ch),wall=WALLS.find(function(w){return w.id===P.wall})||WALLS[0];
+  if(wallCache) g.drawImage(wallCache,0,0,cw,ch); else drawWall(g,cw,ch,G);
+  drawRod(g,G);
+  drawShells(g,G,time,dpr);
+  if(P.dims) drawDims(g,cw,ch,G,wall.dark);
+}
+
+var cv=$("cv"),ctx=cv.getContext("2d"),CW=0,CH=0,DPR=1,wallC=null,raf=0;
+function resize(){
+  var r=cv.parentElement.getBoundingClientRect();
+  CW=Math.max(50,r.width);CH=Math.max(50,r.height);DPR=Math.min(2,window.devicePixelRatio||1);
+  cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);wallC=null;
+}
+function ensureWall(){
+  if(wallC) return;
+  wallC=document.createElement("canvas");wallC.width=cv.width;wallC.height=cv.height;
+  var g=wallC.getContext("2d");g.scale(DPR,DPR);drawWall(g,CW,CH,geom(CW,CH));
+}
+/* ---------- 3D ---------- */
+var cv3=$("cv3"),T3=null,T3failed=false;
+function init3d(){
+  if(T3) return true;
+  if(T3failed||!window.THREE) return false;
+  var r;
+  try{r=new THREE.WebGLRenderer({canvas:cv3,antialias:true,preserveDrawingBuffer:true})}catch(e){T3failed=true;return false}
+  r.outputEncoding=THREE.sRGBEncoding;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
+  T3={r:r,scene:new THREE.Scene(),cam:new THREE.PerspectiveCamera(40,1,5,8000),group:null,th:0.5,ph:1.5,rad:300,
+      target:new THREE.Vector3(),dirty:true,sizeKey:"",px:"",dummy:new THREE.Object3D(),refs:[]};
+  T3.scene.background=new THREE.Color(0xdfe4e7);
+  var pts=new Map(),pinch=0;
+  cv3.addEventListener("pointerdown",function(e){pts.set(e.pointerId,[e.clientX,e.clientY]);try{cv3.setPointerCapture(e.pointerId)}catch(x){}cv3.style.cursor="grabbing"});
+  cv3.addEventListener("pointermove",function(e){
+    var p=pts.get(e.pointerId);if(!p) return;
+    if(pts.size===1){T3.th=clamp(T3.th-(e.clientX-p[0])*0.008,-1.45,1.45);T3.ph=clamp(T3.ph-(e.clientY-p[1])*0.006,0.5,1.72)}
+    pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pts.size===2){var a=Array.from(pts.values()),d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);
+      if(pinch) T3.rad=clamp(T3.rad*pinch/d,40,1500);pinch=d}
+  });
+  function up(e){pts.delete(e.pointerId);pinch=0;cv3.style.cursor="grab"}
+  cv3.addEventListener("pointerup",up);cv3.addEventListener("pointercancel",up);
+  cv3.addEventListener("wheel",function(e){e.preventDefault();T3.rad=clamp(T3.rad*Math.exp(e.deltaY*0.0012),40,1500)},{passive:false});
+  return true;
+}
+function dispose3d(o){
+  o.traverse(function(n){
+    if(n.geometry) n.geometry.dispose();
+    if(n.material){if(n.material.map) n.material.map.dispose();n.material.dispose()}
+  });
+}
+function build3d(){
+  var T=T3;if(T.group){T.scene.remove(T.group);dispose3d(T.group)}
+  var g=new THREE.Group();T.group=g;T.scene.add(g);
+  var wall=WALLS.find(function(w){return w.id===P.wall})||WALLS[0];
+  var W=P.w,maxL=M.maxLen/10,rodY=Math.max(215,maxL+45),wallW=Math.max(W+420,560),wallH=rodY+55,ppc=3;
+  T.rodY=rodY;T.W=W;
+  // стена
+  var wc=document.createElement("canvas");wc.width=Math.round(wallW*ppc);wc.height=Math.round(wallH*ppc);
+  var keep=P.light;P.light=false;
+  drawWall(wc.getContext("2d"),wc.width,wc.height,{sc:ppc/10,x0:(wallW-W)/2*ppc,y0:(wallH-rodY)*ppc});
+  P.light=keep;
+  var wt=new THREE.CanvasTexture(wc);wt.encoding=THREE.sRGBEncoding;
+  var wm=new THREE.Mesh(new THREE.PlaneGeometry(wallW,wallH),new THREE.MeshLambertMaterial({map:wt}));
+  wm.position.set(0,wallH/2,0);wm.receiveShadow=true;g.add(wm);
+  var fl=new THREE.Mesh(new THREE.PlaneGeometry(wallW,320),new THREE.MeshLambertMaterial({color:0xcbbd9f}));
+  fl.rotation.x=-Math.PI/2;fl.position.set(0,0,160);fl.receiveShadow=true;g.add(fl);
+  var pl=new THREE.Mesh(new THREE.BoxGeometry(wallW,8,1.2),new THREE.MeshLambertMaterial({color:0xf2f0ea}));
+  pl.position.set(0,4,0.6);g.add(pl);
+  // свет
+  g.add(new THREE.HemisphereLight(0xffffff,0x9a8f80,P.light?0.6:0.82));
+  var dl=new THREE.DirectionalLight(0xfff3df,P.light?0.4:0.62);
+  dl.position.set(-W*0.3-40,rodY+70,320);dl.target.position.set(0,rodY-maxL/2,0);
+  dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);dl.shadow.bias=-0.0006;
+  var sc=dl.shadow.camera,ext=Math.max(W,maxL)*0.75+50;
+  sc.left=-ext;sc.right=ext;sc.top=ext;sc.bottom=-ext;sc.near=10;sc.far=1500;
+  g.add(dl);g.add(dl.target);
+  // рейки
+  var wood=new THREE.MeshLambertMaterial({color:0xc49a6c});
+  for(var L=0;L<P.layers;L++){
+    var rod=new THREE.Mesh(new THREE.CylinderGeometry(0.7,0.7,W+10,14),L?wood.clone():wood);
+    rod.rotation.z=Math.PI/2;rod.position.set(0,rodY+0.7,layerZ(L));rod.castShadow=true;g.add(rod);
+  }
+  // Shells, flat shapes and folded origami use separate instanced batches.
+  T.refs=[];T.meshes=[];
+  var all=[];M.strands.forEach(function(s){s.items.forEach(function(it){all.push({s:s,it:it})})});
+  ["shell"].concat(PAPER_SHAPES.map(function(s){return s.id})).forEach(function(type){var list=all.filter(function(r){return type==="shell"?!isPaper(r.it):isPaper(r.it)&&r.it.shape===type});if(!list.length)return;
+    var origami=isOrigami(type);var tex=origami?null:new THREE.CanvasTexture(type==="shell"?sprite("white",0,40,252):paperSprite(type,252));if(tex)tex.encoding=THREE.sRGBEncoding;
+    var mat=origami?new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}):new THREE.MeshPhongMaterial({color:0xffffff,map:tex,specular:type==="shell"?0xaaaaaa:paperPalette().c[0],shininess:type==="shell"?70:130,transparent:type==="shell",opacity:type==="shell"?.93:1,alphaTest:.3,side:THREE.DoubleSide});
+    var geometry;if(origami)geometry=origamiGeometry(type);else if(type!=="shell"&&type!=="circle"){var sh=new THREE.Shape();shapePoints(type).forEach(function(p,i){if(i===0)sh.moveTo(p.x,-p.y);else sh.lineTo(p.x,-p.y)});sh.closePath();geometry=new THREE.ShapeGeometry(sh);var uv=geometry.attributes.uv;for(var u=0;u<uv.count;u++)uv.setXY(u,uv.getX(u)+.5,uv.getY(u)+.5)}else geometry=new THREE.CircleGeometry(.5,28);
+    var im=new THREE.InstancedMesh(geometry,mat,list.length);im.castShadow=true;im.frustumCulled=false;var col=new THREE.Color();
+    list.forEach(function(r,i){col.set(type==="shell"?TONES[P.tone][r.it.tone][0]:origami?origamiPalette().c[r.it.paperTone||0]:"#ffffff");im.setColorAt(i,col);r.mesh=im;r.index=i;T.refs.push(r)});im.instanceColor.needsUpdate=true;T.meshes.push(im);g.add(im);
+  });
+  // нити
+  var lg=new THREE.BufferGeometry();T.lpos=new Float32Array(M.strands.length*6);
+  lg.setAttribute("position",new THREE.BufferAttribute(T.lpos,3));
+  T.lines=new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:wall.dark?0xffffff:0x6a7076,transparent:true,opacity:0.55}));
+  T.lines.frustumCulled=false;g.add(T.lines);
+  // гирлянда
+  if(P.light){
+    var r2=mulberry(P.seed+5),arr=[];
+    for(var lx=4;lx<W;lx+=8.5) for(var ly=3+r2()*5;ly<maxL*0.95;ly+=7.5) arr.push(lx-W/2,rodY-ly,1.5);
+    var gc=document.createElement("canvas");gc.width=gc.height=64;var gg=gc.getContext("2d");
+    var rg=gg.createRadialGradient(32,32,0,32,32,32);rg.addColorStop(0,"rgba(255,246,220,1)");rg.addColorStop(0.15,"rgba(255,226,160,.7)");rg.addColorStop(1,"rgba(255,220,150,0)");
+    gg.fillStyle=rg;gg.fillRect(0,0,64,64);
+    var pg=new THREE.BufferGeometry();pg.setAttribute("position",new THREE.BufferAttribute(new Float32Array(arr),3));
+    var pm=new THREE.Points(pg,new THREE.PointsMaterial({map:new THREE.CanvasTexture(gc),size:9,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+    pm.frustumCulled=false;g.add(pm);
+    var wl=new THREE.PointLight(0xffd08a,0.75,Math.max(W,maxL)*2.2+150);wl.position.set(0,rodY-maxL/2,14);g.add(wl);
+  }
+  T.target.set(0,rodY-maxL/2,layerZ(0)/2);
+  var key=P.w+"|"+Math.round(maxL/5);
+  if(key!==T.sizeKey){T.sizeKey=key;T.rad=Math.max(W,maxL)*1.3+70}
+  T.dirty=false;
+}
+// All strands share a slow gust; individual harmonics keep their movement varied.
+function strandMotion(s,time){var strength=P.sway?P.wind/100:0,phase=s.ph,slow=time*.55,air=Math.sin(slow)+.35*Math.sin(time*.23+1.1),sx=strength*(.038*air+.018*Math.sin(time*.91+phase)),sz=strength*(.023*Math.sin(time*.47+.8)+.014*Math.sin(time*.73+phase*1.7));return {sx:sx,sz:sz,cy:Math.sqrt(Math.max(0,1-sx*sx-sz*sz))}}
+function ornamentMotion(it,time){var strength=P.sway?P.wind/100:0,folded=isOrigami(it),speed=Math.sqrt(80/it.d)*(folded?.72:.9),t=time*speed,phase=it.ph,base=(phase/6.283-.5)*(folded?1.4:1.1),gust=Math.sin(time*.55);return {x:strength*(folded?.22:.045)*(Math.sin(t*.83+phase)+.22*gust),y:base+strength*(folded?1.25:.75)*(Math.sin(t*.61+phase)+.23*Math.sin(t*.29+phase*1.3)),z:strength*(folded?.2:.035)*(Math.sin(t*.71+phase*1.4)+.2*gust)}}
+function render3d(time){
+  if(!init3d()) return false;
+  var T=T3,px=CW+"x"+CH+"x"+DPR;
+  if(px!==T.px){T.px=px;T.r.setPixelRatio(DPR);T.r.setSize(CW,CH,false);T.cam.aspect=CW/CH;T.cam.updateProjectionMatrix()}
+  if(T.dirty) build3d();
+  var d=T.dummy,li=0,lp=T.lpos,cache=new Map(),spacing=layerSpacing()/10,rear=origamiGroups().length?spacing/2+2:3+(3-P.layers)*3;
+  M.strands.forEach(function(s){
+    var motion=strandMotion(s,time);
+    var o={x:s.x/10-T.W/2,z:rear+(P.layers-1-s.layer)*spacing,sa:motion.sx,ca:motion.cy,sb:motion.sz};cache.set(s,o);
+    var Y=s.len/10;
+    lp[li++]=o.x;lp[li++]=T.rodY;lp[li++]=o.z;lp[li++]=o.x+o.sa*Y;lp[li++]=T.rodY-o.ca*Y;lp[li++]=o.z+o.sb*Y;
+  });
+  T.lines.geometry.attributes.position.needsUpdate=true;
+  for(var i=0;i<T.refs.length;i++){
+    var r=T.refs[i],o=cache.get(r.s),Y=r.it.y/10,dd=r.it.d/10;
+    d.position.set(o.x+o.sa*Y,T.rodY-o.ca*Y,o.z+o.sb*Y);
+    var rotation=ornamentMotion(r.it,time);d.rotation.set(rotation.x,rotation.y,rotation.z);
+    d.scale.set(dd,dd,isOrigami(r.it)?dd:1);d.updateMatrix();r.mesh.setMatrixAt(r.index,d.matrix);
+    if(isPaper(r.it)&&!isOrigami(r.it)){var pc=paperPalette().c,blend=(Math.sin(T.th*1.5+d.rotation.y+r.it.ph)+1)/2,col=new THREE.Color(pc[0]).lerp(new THREE.Color(pc[2]),blend*.35);r.mesh.setColorAt(r.index,col)}
+  }
+  T.meshes.forEach(function(im){im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true});
+  var sp=Math.sin(T.ph);
+  T.cam.position.set(T.target.x+T.rad*sp*Math.sin(T.th),Math.max(8,T.target.y+T.rad*Math.cos(T.ph)),T.target.z+T.rad*sp*Math.cos(T.th));
+  T.cam.lookAt(T.target);
+  T.r.render(T.scene,T.cam);
+  return true;
+}
+
+function frame(ts){
+  raf=0;if(!M||!CW) return;
+  if(P.view==="3d"){
+    if(render3d((ts||0)/1000)){raf=requestAnimationFrame(frame);return}
+    P.view="wall";syncUI();toast("3D здесь не запускается — показываю обычный вид.");
+  }
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  if(P.view==="scheme") drawScheme(ctx,CW,CH);
+  else{ensureWall();drawScene(ctx,CW,CH,(ts||0)/1000,DPR,wallC)}
+  if(P.sway&&P.view==="wall") raf=requestAnimationFrame(frame);
+}
+function kick(){if(!raf) raf=requestAnimationFrame(frame)}
+
+/* ---------- инструкция ---------- */
+function plural(n,a,b,c){var m=n%100,k=n%10;return (m>10&&m<20)?c:(k===1?a:(k>=2&&k<=4?b:c))}
+function fmt(v){return (Math.round(v*10)/10).toFixed(1).replace(".",",").replace(/,0$/,"")}
+function cm(mm){return fmt(mm/10)}
+var ILL={
+  mark:'<rect x="6" y="12" width="88" height="9" rx="4.5"/><path d="M22 21v9M40 21v9M58 21v9M76 21v9"/><path d="M58 52l14-14 5 5-14 14-7 2z"/>',
+  cut:'<path d="M6 16c12-8 20 8 32 0s20 8 32 0 16 4 24 0"/><circle cx="34" cy="50" r="6"/><circle cx="52" cy="54" r="6"/><path d="M39 46l31-18M57 50l13-22"/>',
+  thread:'<path d="M6 32h88"/><circle class="sh" cx="24" cy="32" r="13"/><circle class="sh" cx="46" cy="32" r="5"/><circle class="sh" cx="60" cy="32" r="5"/><circle class="sh" cx="80" cy="32" r="13"/>',
+  knot:'<path d="M50 4v56"/><circle class="sh" cx="50" cy="26" r="18"/><circle cx="50" cy="13" r="2"/><circle class="ac" cx="50" cy="48" r="4.5"/>',
+  tie:'<rect x="6" y="8" width="88" height="9" rx="4.5"/><path d="M26 17v40M50 17v40M74 17v40"/><circle class="sh" cx="26" cy="38" r="8"/><circle class="sh" cx="50" cy="44" r="8"/><circle class="sh" cx="74" cy="36" r="8"/><circle class="ac" cx="26" cy="19" r="3.5"/><circle class="ac" cx="50" cy="19" r="3.5"/><circle class="ac" cx="74" cy="19" r="3.5"/>',
+  rows:'<rect x="6" y="8" width="80" height="8" rx="4"/><rect x="14" y="20" width="80" height="8" rx="4"/><path d="M22 16v40M46 16v40M70 16v40M34 28v30M58 28v30M82 28v30"/>',
+  hang:'<path d="M4 6h92M22 6v8M78 6v8"/><rect x="10" y="14" width="80" height="8" rx="4"/><path d="M26 22v24M42 22v14M58 22v14M74 22v24"/><circle class="sh" cx="26" cy="52" r="6"/><circle class="sh" cx="42" cy="42" r="6"/><circle class="sh" cx="58" cy="42" r="6"/><circle class="sh" cx="74" cy="52" r="6"/>'
+};
+function ill(k){return '<svg viewBox="0 0 100 64" aria-hidden="true">'+ILL[k]+'</svg>'}
+function words(s){var a=[];s.items.forEach(function(it){var name=itemName(it),last=a[a.length-1];if(last&&last.name===name)last.n++;else a.push({name:name,n:1})});return a.map(function(r){return (r.n>1?r.n+" × ":"")+r.name.toLowerCase()}).join(", ")}
+function itemIcon(it){return isPaper(it)?"paper "+(isOrigami(it)?"origami-icon ":"paper-icon ")+it.shape+"-icon":it.d===40?"B":"m"}
+function dotsHtml(s,cls){return '<span class="dots'+(cls?" "+cls:"")+'">'+s.items.map(function(it){return '<i class="'+itemIcon(it)+'" title="'+itemName(it)+'"></i>'}).join("")+'</span>'}
+function paperSheets(){return paperGroups().reduce(function(total,g){var b=isOrigami(g)?origamiBlank(g):{w:g.d+4,h:g.d+4,n:Math.ceil(g.n*1.1)*2},per=Math.max(Math.floor(210/b.w)*Math.floor(297/b.h),Math.floor(210/b.h)*Math.floor(297/b.w));return total+(per?Math.ceil(b.n/per):0)},0)}
+function paperSummary(){return (flatGroups().length?"Плоские фигуры: "+flatGroups().map(function(g){return shapeInfo(g.shape).name+" "+g.d+" мм — "+g.n+" шт."}).join("; ")+" Палитра «"+paperPalette().name+"». ":"")+(origamiGroups().length?"Объёмные оригами: "+origamiGroups().map(function(g){return shapeInfo(g.shape).name+" "+g.d+" мм — "+g.n+" шт."}).join("; ")+" Матовая палитра «"+origamiPalette().name+"». ":"")+(flatGroups().length&&P.paperPalette==="custom"?paperPalette().c.join(", "):"")}
+function shopList(){
+  var rb=Math.ceil(M.big*1.1),rs=Math.ceil(M.small*1.1),a=[];
+  if(M.big) a.push("Большие ракушки, 40 мм — нужно "+M.big+" шт. Купите "+rb+": несколько штук обычно приходят с трещинами.");
+  if(M.small) a.push("Маленькие ракушки, 15 мм — нужно "+M.small+" шт. Купите "+rs+".");
+  if(M.big+M.small)a.push("В магазинах они называются «ракушки капиз круглые с отверстием».");
+  if(M.paper)a.push(paperSummary());if(flatGroups().length){a.push("Для каждой плоской фигуры склейте две одинаковые детали вокруг нити. Уже с запасом 10% вырежьте: "+flatGroups().map(function(g){return shapeInfo(g.shape).name+" "+g.d+" мм — "+(Math.ceil(g.n*1.1)*2)+" деталей"}).join("; ")+". Раскладка плоских деталей — с промежутками 4 мм. Остатки можно использовать для мелких фигур.");a.push("Для бумаги: клей-карандаш или тонкий двусторонний скотч. Шаблоны выбранных фигур и размеров скачайте кнопкой «Шаблоны и сборка фигур».")}
+  if(origamiGroups().length){a.push("Для оригами: матовая бумага для складывания в палитре «"+origamiPalette().name+"». На одну фигурку нужна одна заготовка; с запасом 10%: "+origamiGroups().map(function(g){var b=origamiBlank(g);return shapeInfo(g.shape).name+" "+g.d+" мм — заготовки: "+b.n+" шт., примерно "+b.w+" × "+b.h+" мм"}).join("; ")+". Это стартовый размер листа, а не точная выкройка: сложите пробник, измерьте его и измените лист в нужной пропорции. Отдельно закажите большие листы, если заготовка не помещается в А4.");a.push("Для подвеса оригами: тонкая игла и небольшие кусочки прозрачного скотча для усиления места прокола. Не склеивайте две половинки, как у плоских фигур.")}
+  if(M.paper)a.push("Ориентир по бумаге: "+paperSheets()+" листов А4 для заготовок, которые помещаются на листе. Крупные заготовки считаются отдельно: "+origamiGroups().filter(function(g){var b=origamiBlank(g);return Math.min(b.w,b.h)>210||Math.max(b.w,b.h)>297}).reduce(function(n,g){return n+origamiBlank(g).n},0)+" шт. Расчёт предварительный — после пробника расход оригами может измениться.");
+  a.push("Прозрачная леска 0,25–0,3 мм — "+fmt(M.thread)+" м. Подойдёт и крепкая белая нитка.");
+  a.push("Рейка длиной "+(P.w+10)+" см: деревянная планка, бамбуковая палочка или красивая ветка"+(P.layers>1?". Нужно "+P.layers+" шт. — по одной на каждый ряд":"")+".");
+  if(M.big+M.small)a.push("Прозрачный клей-гель — капелька под каждую ракушку, чтобы она не съезжала.");
+  a.push("Ещё пригодятся: 2 крючка или гвоздика, ножницы, линейка, карандаш, малярный скотч.");
+  return a;
+}
+function stepList(){
+  var a=[];
+  var marks="Отступите 5 см от левого конца рейки и поставьте «ноль». Для каждого ряда возьмите координаты из блока «Разметка рейки». Каждую точку измеряйте от нуля, а не от предыдущей точки: так округление не накопится.";
+  a.push({i:"mark",t:"Разметьте рейку",d:marks});
+  a.push({i:"cut",t:"Нарежьте леску",d:"Для каждой нити отрежьте кусок на 25 см длиннее самой нити — запас уйдёт на узлы. Точная длина написана в карточке нити. На конец наклейте кусочек скотча с номером, чтобы не перепутать."});
+  a.push({i:"thread",t:"Собирайте сверху вниз",d:"В карточке каждой нити элементы перечислены сверху вниз, с материалом, размером и точным расстоянием от рейки. Первый элемент располагается не ближе 1,5 см от рейки. При включённой хаотичности отступ сверху и промежутки у каждой нити разные: используйте точные координаты карточки. "+(M.big+M.small?"Между ракушками оставляйте "+P.gap+" мм.":"")+(M.paper?" Базовый промежуток возле бумаги — "+(P.paperMode==="only"?P.paperGap:Math.max(P.gap,P.paperGap))+" мм; при хаотичности он меняется. Порядок и координаты берите из карточки.":"")});
+  if(M.big+M.small)a.push({i:"knot",t:"Закрепите каждую ракушку",d:"Проденьте леску в дырочку и сразу под ракушкой завяжите узелок или капните клея — так она останется на месте. Если дырочек две, проведите леску через обе."});
+  if(flatGroups().length)a.push({i:"thread",t:"Добавьте плоские фигуры",d:(P.paperMode==="only"?"Все нити бумажные. Ракушки и крепление для них не нужны. ":P.paperMode==="separate"?"Бумажные нити соберите отдельно: их номера подписаны «бумажная». Они занимают часть общих мест на рейке; дополнительные рейки не нужны. ":"На смешанных нитях чередуйте материалы строго по карточке. ")+"Для каждой фигуры вырежьте две одинаковые детали, положите леску между ними и склейте изнанками внутрь. Круг измеряйте по диаметру, остальные фигуры — по высоте. У каждого размера свой шаблон. Совместите обе детали по контуру; при двух размерах сверяйтесь с карточкой, а не чередуйте на глаз. Верхний край каждой фигуры выставляйте по расстоянию от рейки в карточке — базовый зазор возле бумаги "+(P.paperMode==="only"?P.paperGap:Math.max(P.gap,P.paperGap))+" мм; при хаотичности промежутки меняются"+(M.big+M.small?", между ракушками "+P.gap+" мм.":".")});
+  if(origamiGroups().length){a.push({i:"thread",t:"Сложите оригами",d:"Откройте блок «Как сложить оригами»: там схемы для выбранных моделей. Сначала сделайте по одному пробнику. Размер в карточке — наибольший габарит готовой фигурки, а не исходного листа. При необходимости измените размер листа пропорционально; крылья раскройте одинаково у всех моделей."});a.push({i:"knot",t:"Подвесьте объёмные фигурки",d:"Усильте маленьким скотчем место подвеса на спинке или центральном сгибе. Проколите его иглой и проденьте леску; завяжите узел. Для кораблика закрепляйтесь за центральную складку корпуса. Проверьте равновесие на пробнике: при перекосе сместите точку подвеса. Выставляйте верхний край по карточке. Под фигуркой оставлено место с запасом на раскрытые крылья."})}
+  a.push({i:"tie",t:"Привяжите нити к рейке",d:"Каждую нить привяжите двойным узлом на свою точку и капните на узел клея. Номер нити и её место смотрите в карточке. Лишние хвостики срежьте."});
+  if(P.layers>1){
+    a.push({i:"rows",t:"Соберите остальные ряды",d:"У каждого ряда своя разметка и номера нитей — они указаны выше и в карточках. Каждая следующая рейка вешается за предыдущей, на "+cm(layerSpacing())+" см ближе к стене. От стены до задней рейки оставьте хотя бы "+fmt(layerZ(P.layers-1))+" см; проверьте, что фигурки свободно поворачиваются. Нити встают в шахматном порядке."});
+  }
+  a.push({i:"hang",t:"Повесьте на стену",d:"Вбейте два крючка на одной высоте и положите на них рейку. Самая длинная нить свисает на "+Math.round(M.maxLen/10)+" см — проверьте, что внизу ей ничего не мешает. Переносите гирлянду за рейку, чтобы не повредить элементы."});
+  return a;
+}
+function paramLine(){
+  var sh=$("shape").selectedOptions[0].textContent;
+  return (M.paper?paperSummary()+" ":"")+"Ширина "+P.w+" см, самая длинная нить "+Math.round(M.maxLen/10)+" см, всего "+M.strands.length+" "+plural(M.strands.length,"нить","нити","нитей")+(P.layers>1?" в "+P.layers+" ряда":"")+", форма: "+sh.toLowerCase()+". Вариант № "+P.seed+".";
+}
+var TH="<tr><th>№</th><th>Ряд</th><th>Где висит</th><th>Длина нити</th><th>Отрезать лески</th><th>Элементы сверху вниз</th></tr>";
+function tableRows(){
+  return M.strands.map(function(s){
+    return "<tr><td class=\"num\">"+s.no+"</td><td>"+LAYER_NAMES[s.layer]+"</td><td class=\"num\">"+cm(s.x)+" см от нуля</td><td class=\"num\">"+cm(s.len)+" см</td><td class=\"num\">"+cm(s.len+250)+" см</td><td class=\"f\">"+dotsHtml(s)+"<small>"+words(s)+"</small></td></tr>";
+  }).join("");
+}
+var cur=0,done=new Set(),shellCounts={},progressKey="",progressStore={};
+try{progressStore=JSON.parse(localStorage.getItem("shellgen-progress-v1")||"{}");if(!progressStore||typeof progressStore!=="object"||Array.isArray(progressStore))progressStore={}}catch(e){}
+function assemblyKey(){return JSON.stringify([P.w,P.h,P.n,P.layers,P.shape,P.minlen,P.jitter,P.big,P.pattern,(P.paperMode==="only"?0:P.gap),P.seed].concat(P.paperMode==="off"?[]:[P.paperMode,P.paperPercent,P.paperSize,P.paperGap,P.paperShapes].concat(P.paperScatter?[P.paperScatter]:[]).concat(enabledShapes().reduce(function(a,s){return a.concat([s.id].concat(shapeSizes(s.id)))},[]))))}
+function restoreProgress(){
+  var key=assemblyKey();if(progressKey===key)return;progressKey=key;
+  var p=progressStore[key]||{};cur=Number.isInteger(p.cur)?p.cur:0;done=new Set(Array.isArray(p.done)?p.done:[]);shellCounts=p.shellCounts&&typeof p.shellCounts==="object"?p.shellCounts:{};
+}
+function saveProgress(){progressStore[progressKey]={cur:cur,done:Array.from(done),shellCounts:shellCounts};try{localStorage.setItem("shellgen-progress-v1",JSON.stringify(progressStore))}catch(e){$("progressNote").textContent="Браузер не даёт сохранить сборку. Скачайте инструкцию и отмечайте готовое на бумаге."}}
+function rulersHtml(){return Array.from({length:P.layers},function(_,L){var a=M.strands.filter(function(s){return s.layer===L});return '<section class="ruler-block"><b>Ряд '+LAYER_NAMES[L]+'</b><div class="ruler-scroll"><div class="ruler" style="min-width:'+Math.max(400,P.n*68)+'px">'+a.map(function(s){return '<span style="left:'+(s.x/M.Wmm*100)+'%"><b>№ '+s.no+'</b><small>'+cm(s.x)+' см</small></span>'}).join('')+'</div></div><p class="note">'+a.map(function(s){return '№ '+s.no+' ('+strandKind(s)+'): '+cm(s.x)+' см'}).join(' · ')+'</p></section>'}).join('')}
+function assemblyHtml(s){var count=shellCounts[s.no]||0;return s.items.map(function(it,i){return '<li><button type="button" data-shell="'+i+'" aria-pressed="'+(i<count)+'"><i aria-hidden="true" class="shell-disc '+(isPaper(it)?itemIcon(it):(it.d===15?'small':''))+'"></i><span>'+(i<count?'✓ ':'')+(i+1)+'. '+itemName(it)+'<small>Верхний край в '+cm(it.y-it.d/2)+' см от рейки</small></span></button></li>'}).join('')}
+$("st_dots").onclick=function(e){var b=e.target.closest("[data-shell]");if(!b)return;var s=M.strands[cur],i=Number(b.dataset.shell),old=shellCounts[s.no]||0;shellCounts[s.no]=i<old?i:i+1;if(shellCounts[s.no]===s.items.length)done.add(s.no);else done.delete(s.no);saveProgress();renderStepper()};
+$("st_undo").onclick=function(){var s=M.strands[cur];done.delete(s.no);delete shellCounts[s.no];saveProgress();renderStepper()};
+function renderStepper(){
+  var N=M.strands.length;cur=clamp(cur,0,N-1);var s=M.strands[cur];
+  $("st_title").textContent="Нить "+s.no+" из "+N+(P.layers>1?" · ряд "+LAYER_NAMES[s.layer]:"")+" · "+strandKind(s)+(done.has(s.no)?" · собрана":"");
+  $("st_prog").textContent="Собрано "+done.size+" из "+N;
+  $("st_map").innerHTML=M.strands.filter(function(o){return o.layer===s.layer}).map(function(o){
+    return '<i'+(o===s?' class="cur"':'')+' style="left:'+(o.x/M.Wmm*100).toFixed(2)+'%"></i>';
+  }).join("");
+  $("st_dots").innerHTML=assemblyHtml(s);
+  var cnt=[];if(s.big)cnt.push(s.big+" "+plural(s.big,"большая","большие","больших"));if(s.small)cnt.push(s.small+" "+plural(s.small,"маленькая","маленькие","маленьких"));
+  $("st_info").innerHTML=[
+    "Где висит: точка в "+cm(s.x)+" см от нуля"+(P.layers>1?", рейка ряда "+LAYER_NAMES[s.layer]:""),
+    "Длина готовой нити: "+cm(s.len)+" см. Леску отрежьте с запасом — "+cm(s.len+250)+" см",
+    (cnt.length?"Ракушек: "+cnt.join(" и ")+(s.paperCount?"; бумажных фигур: "+s.paperCount:""):"Бумажных фигур: "+s.paperCount),
+    "По порядку сверху вниз: "+words(s)
+  ].map(function(t){return "<li>"+t+"</li>"}).join("");
+  $("st_prev").disabled=cur===0;
+  $("st_next").textContent=cur===N-1?"Готово, это последняя":"Готово, следующая →";
+}
+$("st_prev").onclick=function(){cur--;saveProgress();renderStepper()};
+$("st_next").onclick=function(){
+  var N=M.strands.length;done.add(M.strands[cur].no);shellCounts[M.strands[cur].no]=M.strands[cur].items.length;
+  if(cur<N-1) cur++; else if(done.size>=N) toast("Все нити собраны — можно вешать!");
+  saveProgress();renderStepper();
+};
+function stepsHtml(){
+  return stepList().map(function(s,i){return "<li class=\"step\"><div class=\"ill\">"+ill(s.i)+"</div><div><b>"+(i+1)+". "+s.t+"</b><p>"+s.d+"</p></div></li>"}).join("");
+}
+function legendText(){return (M.big+M.small?"Большой кружок — ракушка 40 мм, маленький — 15 мм. ":"")+(flatGroups().length?"Плоские цветные фигуры — бумага хамелеон. ":"")+(origamiGroups().length?"Фигурки со сгибами — объёмные оригами. ":"")+"Читать слева направо: слева верх нити. Номера совпадают с номерами в режиме «Схема»."}
+function renderGuide(){
+  $("legendNote").textContent=legendText();
+  $("stats").innerHTML=[
+    [M.big,"ракушек 40 мм"],[M.small,"ракушек 15 мм"],[M.strands.length,plural(M.strands.length,"нить","нити","нитей")],
+    [fmt(M.thread)+" м","лески"]
+  ].filter(function(s,i){return i>1||s[0]>0}).concat(PAPER_SHAPES.map(function(type){var n=paperGroups().filter(function(g){return g.shape===type.id}).reduce(function(n,g){return n+g.n},0);return [n,"бумажных "+type.plural]}).filter(function(s){return s[0]>0})).map(function(s){return "<div class=\"stat\"><b>"+s[0]+"</b><span>"+s[1]+"</span></div>"}).join("");
+  $("shop").innerHTML=shopList().map(function(s){return "<li>"+s+"</li>"}).join("");
+  $("steps").innerHTML=stepsHtml();$("origamiGuide").hidden=!origamiGroups().length;$("origamiGuide").innerHTML=origamiGuideHtml();$("rulers").innerHTML=rulersHtml();
+  $("actualSize").textContent="Высота до "+P.h+" см → в этом варианте "+cm(M.maxLen)+" см. Ширина "+P.w+" см; рейка "+(P.w+10)+" см.";
+  var diameter=maxDiameter(),pitch=M.Wmm/P.n;$("density").hidden=pitch>=diameter;$("densityText").textContent="Между нитями "+fmt(pitch)+" мм, размер элементов до "+diameter+" мм: соседние элементы в одном ряду могут перекрываться. Для более свободной раскладки уменьшите число нитей до "+Math.max(4,Math.floor(M.Wmm/diameter))+".";
+  $("thead").innerHTML=TH;$("tbody").innerHTML=tableRows();
+  $("seedOut").textContent=P.seed;
+  renderStepper();
+}
+function guideText(){
+  var t=["ДЕКОРАТИВНЫЕ ПОДВЕСКИ — КАК СОБРАТЬ","",paramLine(),"","ЧТО КУПИТЬ"];
+  shopList().forEach(function(s){t.push("• "+s)});
+  t.push("","РАЗМЕТКА: все расстояния от нуля, который находится в 5 см от левого конца рейки.");M.strands.forEach(function(s){t.push("Ряд "+LAYER_NAMES[s.layer]+", № "+s.no+": "+cm(s.x)+" см")});
+  t.push("","КАК СОБИРАТЬ");
+  stepList().forEach(function(s,i){t.push((i+1)+". "+s.t+". "+s.d)});
+  origamiGroups().forEach(function(g){var guide=ORIGAMI_GUIDES[g.shape];t.push("Оригами "+shapeInfo(g.shape).name+": "+guide.url)});
+  t.push("","НИТИ ПО ОДНОЙ (элементы перечислены сверху вниз)");
+  M.strands.forEach(function(s){t.push("Нить "+s.no+(P.layers>1?", ряд "+LAYER_NAMES[s.layer]:"")+": точка в "+cm(s.x)+" см от нуля, длина "+cm(s.len)+" см, лески отрезать "+cm(s.len+250)+" см. Элементы: "+words(s)+".")});
+  return t.join("\n");
+}
+function snapshot(kind,w,h){
+  var c=document.createElement("canvas");c.width=w;c.height=h;var g=c.getContext("2d");
+  if(kind==="scheme") drawScheme(g,w,h); else drawScene(g,w,h,0,1,null);
+  return c;
+}
+var ORIGAMI_GUIDES={butterfly:{url:"https://origami.me/butterfly/",author:"Origami.me",hint:"классическая бабочка из квадрата"},crane:{url:"https://origami.me/crane/",author:"Origami.me",hint:"традиционный журавлик из квадрата"},hummingbird:{url:"https://origami.me/hummingbird/",author:"Cekouat León / Origami.me",hint:"База птицы, тонкий клюв и два раскрытых крыла. Сначала отработайте на крупном квадрате."},boat:{url:"https://origami.me/traditional-boat/",author:"Традиционная модель / Origami.me",hint:"Прямоугольник складывается в шапочку, затем дважды раскрывается ромбом и вытягивается в лодочку."},pterodactyl:{url:"https://www.joostlangeveldorigami.nl/diagramspterodactyl.html",author:"Joost Langeveld",hint:"Модель со сгибами крыльев и головой. Схема длиннее: начните с большого квадрата и уменьшайте размер после пробника."},airplane:{url:"https://www.foldnfly.com/1.html",author:"Fold’N Fly · Basic Dart",hint:"Прямоугольник, центральный сгиб, уголки к середине, затем корпус пополам и два раскрытых крыла."}};
+function origamiGuideHtml(){if(!origamiGroups().length)return "";var used=PAPER_SHAPES.filter(function(s){return s.origami&&origamiGroups().some(function(g){return g.shape===s.id})});return '<h3>Как сложить оригами</h3><p class="note">Ссылки ведут на пошаговые схемы с картинками у авторов; они открываются отдельно и требуют интернета. Это ориентиры для сборки: визуализация стилизована и не повторяет каждый сгиб авторской модели. Сначала сложите пробник и уточните размер листа.</p><div class="origami-guides">'+used.map(function(s){var guide=ORIGAMI_GUIDES[s.id];return '<article class="origami-guide"><b>'+s.name+'</b><p>'+guide.hint+'</p><p>'+origamiGroups().filter(function(g){return g.shape===s.id}).map(function(g){var b=origamiBlank(g);return 'Готовая фигурка '+g.d+' мм: начните с листа около '+b.w+' × '+b.h+' мм'}).join('; ')+'.</p><a href="'+guide.url+'" target="_blank" rel="noopener noreferrer">Пошаговая схема · '+guide.author+' ↗</a></article>'}).join('')+'</div>'}
+function templateRow(groups){var height=Math.max.apply(null,groups.map(function(g){return g.d}))+25;return '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Шаблоны бумажных фигур" style="display:block;width:180mm;max-width:100%;height:auto;break-inside:avoid" width="180mm" height="'+height+'mm" viewBox="0 0 180 '+height+'"><rect width="180" height="'+height+'" fill="white"/>'+groups.map(function(g,i){var x=45+i*90,y=height/2-5,points=shapePoints(g.shape).map(function(p){return (x+p.x*g.d)+","+(y+p.y*g.d)}).join(" ");return '<polygon points="'+points+'" fill="none" stroke="#18242c" stroke-width=".25"/><text x="'+(x-40)+'" y="'+(height-5)+'" font-family="sans-serif" font-size="3.5" fill="#18242c">'+shapeInfo(g.shape).name+' · '+g.d+' мм</text>'}).join('')+'</svg>'}
+function templateSvg(){var groups=flatGroups(),out='';for(var i=0;i<groups.length;i+=2)out+=templateRow(groups.slice(i,i+2));return out+'<svg xmlns="http://www.w3.org/2000/svg" width="180mm" height="18mm" viewBox="0 0 180 18" style="display:block;width:180mm;max-width:100%;height:auto;break-inside:avoid"><path d="M5 3h50m-50-2v4m50-4v4" fill="none" stroke="#18242c" stroke-width=".25"/><text x="5" y="13" font-size="3.5" font-family="sans-serif">Печать 100% · проверьте отрезок 50 мм</text></svg>'}
+function templatesDocument(){return '<!doctype html><html lang="ru"><meta charset="utf-8"><title>Шаблоны для гирлянды</title><style>@page{size:A4;margin:14mm}body{font:14px system-ui;color:#18242c;margin:14px auto;max-width:180mm}svg{break-inside:avoid}@media print{button{display:none}body{margin:0}svg{max-width:none!important}}</style><button onclick="window.print()">Распечатать / сохранить PDF</button><h1>Шаблоны фигур</h1><p>Масштаб 100%, без подгонки к странице. Для одной плоской фигуры нужны две детали. Оригами складывается из одной заготовки — смотрите схемы ниже. Размеры указаны в миллиметрах.</p>'+(flatGroups().length?templateSvg():'')+origamiGuideHtml()+'</html>'}
+function printCards(){return M.strands.map(function(s){return '<article class="print-card"><h3>□ Нить '+s.no+' · ряд '+LAYER_NAMES[s.layer]+' · '+strandKind(s)+'</h3><p>Отметка '+cm(s.x)+' см от нуля · готовая нить '+cm(s.len)+' см · отрежьте '+cm(s.len+250)+' см лески.</p><ol>'+s.items.map(function(it){return '<li>□ '+itemName(it)+' — верхний край в '+cm(it.y-it.d/2)+' см от рейки</li>'}).join('')+'</ol></article>'}).join('')}
+function guideHtml(){
   var a=snapshot("wall",1400,1050).toDataURL("image/jpeg",0.88),b=snapshot("scheme",1600,1200).toDataURL("image/png");
   return "<!doctype html><html lang=\"ru\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Декоративные подвески — как собрать</title><style>"+
   "body{font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif;color:#18242c;max-width:900px;margin:24px auto;padding:0 16px;-webkit-print-color-adjust:exact;print-color-adjust:exact}h1{font-size:26px}h2{font-size:19px;margin-top:30px}img{max-width:100%;border:1px solid #ccd;border-radius:6px}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid #ccd;padding:6px 8px;text-align:left;vertical-align:top}th{background:#eef1f3}li{margin:5px 0}tr{break-inside:avoid}.note{color:#586872}small{display:block;color:#586872;margin-top:4px}"+
