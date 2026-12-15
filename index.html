@@ -387,7 +387,7 @@ function fillStrand(target,rnd,kind,decor,layout){
     else d=rnd()<p?40:15;
     if(p>=1) d=40; if(p<=0) d=15;
     var paper=kind==="paper"||(kind==="mixed"&&decor()<P.paperPercent/100),shape="circle";
-    if(paper){if(P.paperShapes==="custom"){var shapes=enabledShapes();shape=shapes[Math.floor(decor()*shapes.length)].id}else shape=P.paperShapes==="stars"?"star":P.paperShapes==="circles"?"circle":(decor()<0.5?"star":"circle");var sizes=shapeSizes(shape);d=sizes.length===1?sizes[0]:sizes[decor()<.5?0:1]}
+    if(paper){if(P.paperShapes==="custom"){var shapes=enabledShapes();shape=shapes[Math.floor(decor()*shapes.length)].id}else shape=P.paperShapes==="stars"?"star":P.paperShapes==="circles"?"circle":(decor()<0.5?"star":"circle");var sizes=shapeSizes(shape);d=sizes[Math.floor(decor()*sizes.length)]}
     if(items.length){var distance=P.paperMode==="only"?P.paperGap:Math.max(P.gap,(paper||previousPaper)?P.paperGap:P.gap);if((paper||previousPaper)&&scatter>0)distance=Math.max(8,Math.round(distance*(1+scatter*(layout()*2-1))));y+=distance-P.gap;}
     if(y+d>target){ if(items.length) break; d=paper?Math.min(d,target-TOP):15; }
     items.push({d:d,y:y+d/2,ph:rnd()*6.283,sp:0.5+rnd()*0.9,tone:Math.floor(rnd()*nt),kind:paper?"paper":"shell",shape:shape});
