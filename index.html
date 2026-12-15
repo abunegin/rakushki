@@ -873,7 +873,7 @@ function renderGuide(){
   $("stats").innerHTML=[
     [M.big,"ракушек 40 мм"],[M.small,"ракушек 15 мм"],[M.strands.length,plural(M.strands.length,"нить","нити","нитей")],
     [fmt(M.thread)+" м","лески"]
-  ].filter(function(s,i){return i>1||s[0]>0}).concat(PAPER_SHAPES.map(function(type){var n=paperGroups().filter(function(g){return g.shape===type.id}).reduce(function(n,g){return n+g.n},0);return [n,"бумажных "+type.plural]}).filter(function(s){return s[0]>0})).map(function(s){return "<div class=\"stat\"><b>"+s[0]+"</b><span>"+s[1]+"</span></div>"}).join("");
+  ].filter(function(s,i){return i>1||s[0]>0}).concat(paperGroups().map(function(g){return [g.n,shapeInfo(g.shape).plural+" "+g.d+" мм"]})).map(function(s){return "<div class=\"stat\"><b>"+s[0]+"</b><span>"+s[1]+"</span></div>"}).join("");
   $("shop").innerHTML=shopList().map(function(s){return "<li>"+s+"</li>"}).join("");
   $("steps").innerHTML=stepsHtml();$("origamiGuide").hidden=!origamiGroups().length;$("origamiGuide").innerHTML=origamiGuideHtml();$("rulers").innerHTML=rulersHtml();
   $("actualSize").textContent="Высота до "+P.h+" см → в этом варианте "+cm(M.maxLen)+" см. Ширина "+P.w+" см; рейка "+(P.w+10)+" см.";
